@@ -13,7 +13,7 @@ const HMS_PERSONAS = {
     avatarBg: "bg-navy-900 text-white",
     badgeClass: "bg-navy-100 text-navy-800 border-navy-200",
     icon: "shield",
-    allowedNav: ["dashboard.html", "emergency.html", "patients.html", "beds.html", "pharmacy.html", "laboratory.html", "billing.html", "doctors.html", "sign-in.html"]
+    allowedNav: ["dashboard.html", "emergency.html", "patients.html", "beds.html", "pharmacy.html", "laboratory.html", "billing.html", "doctors.html", "settings.html", "sign-in.html"]
   },
   DOCTOR: {
     id: "DOCTOR",
@@ -569,6 +569,7 @@ window.HMS = {
         { href: "laboratory.html", icon: "flask-conical", title: "Laboratory & Diagnostics" },
         { href: "billing.html", icon: "receipt", title: currentRole === "PATIENT" ? "My Invoices & UPI" : "Billing & Invoices" },
         { href: "doctors.html", icon: "user-check", title: "Doctors Directory" },
+        { href: "settings.html", icon: "settings", title: "System & Audit" },
         { href: "sign-in.html", icon: "building-2", title: "Switch Hospital" }
       ];
 

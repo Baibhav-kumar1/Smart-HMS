@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Settings & Audit Trail - Smart HMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 700: '#2d445c', 800: '#1b334d', 900: '#0f2336' },
+            teal: { 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' },
+            primary: { DEFAULT: '#0f2b48' }
+          },
+          boxShadow: {
+            card: "0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)",
+            "card-hover": "0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)",
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="assets/css/hms-style.css">
+</head>
+<body class="bg-slate-50 font-sans antialiased text-slate-900">
+
+  <div class="flex min-h-screen">
+    <aside id="hmsSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <header id="hmsHeader"></header>
+
+      <main class="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">System Settings & Compliance Audit Trail</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Hospital tenant configuration, integration status, security policy, and immutable clinical audit logs.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="resetSystemData()" class="inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-xs transition-colors shadow-sm bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 h-9 px-3">
+              <i data-lucide="rotate-ccw" class="h-3.5 w-3.5"></i> Reset Demo Data
+            </button>
+            <button onclick="saveTenantConfig()" class="inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-xs transition-colors shadow-sm bg-navy-900 hover:bg-navy-800 text-white h-9 px-3">
+              <i data-lucide="save" class="h-3.5 w-3.5"></i> Save Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- Integration Status Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="key" class="h-4 w-4 text-purple-600"></i> Role-Based Auth
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Active</span>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              7 Persona RBAC engine active with dynamic view filtering and permission gates.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="database" class="h-4 w-4 text-blue-600"></i> Local & Offline DB
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Connected</span>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              LocalStorage enterprise relational schema with zero server latency.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="h-4 w-4 text-emerald-600"></i> DPDP & HIPAA
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Enforced</span>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Health record isolation and immutable timestamped audit trail enabled.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-card p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="credit-card" class="h-4 w-4 text-teal-600"></i> Razorpay Simulator
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Ready</span>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              Multi-mode checkout with instant UPI QR & Card settlement workflows.
+            </p>
+          </div>
+        </div>
+
+        <!-- Hospital Master Entity Configuration -->
+        <div class="bg-white rounded-xl border border-slate-200/80 shadow-card p-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+            <h3 class="text-sm font-bold text-slate-900">Hospital Master Entity Configuration</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">APEX-MAIN (Tenant Root)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[10px] uppercase font-bold">Facility Name</span>
+              <input type="text" id="facilityNameInput" value="Apex International Super Specialty Hospital" class="w-full mt-1 px-3 py-1.5 border border-slate-200 rounded-lg text-slate-800 font-semibold focus:outline-none focus:border-navy-700" />
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] uppercase font-bold">Health City Campus</span>
+              <input type="text" id="facilityAddressInput" value="Plot 42, Health City Boulevard, Sector 18, New Delhi" class="w-full mt-1 px-3 py-1.5 border border-slate-200 rounded-lg text-slate-800 font-semibold focus:outline-none focus:border-navy-700" />
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] uppercase font-bold">Emergency Hotline & Email</span>
+              <input type="text" id="facilityContactInput" value="+91 (011) 4988-7700 • emergency@apexhealth.in" class="w-full mt-1 px-3 py-1.5 border border-slate-200 rounded-lg text-slate-800 font-semibold focus:outline-none focus:border-navy-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Regulatory Audit Trail Explorer -->
+        <div class="bg-white rounded-xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Compliance & Clinical Audit Trail</h3>
+              <p class="text-xs text-slate-500">Timestamped ledger of admissions, diagnoses, drug dispenses, and cashier settlements</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="auditEntityFilter" onchange="renderAuditTable()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none">
+                <option value="ALL">All Entities</option>
+                <option value="Patient">Patient Actions</option>
+                <option value="Admission">Bed & Admissions</option>
+                <option value="Pharmacy">Pharmacy Dispenses</option>
+                <option value="Billing">Payment Settlements</option>
+                <option value="Security">Security & Role Switches</option>
+              </select>
+              <button onclick="renderAuditTable()" class="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50" title="Refresh Table">
+                <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-100 bg-slate-50/75 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+                  <th class="py-2.5 px-4">Timestamp</th>
+                  <th class="py-2.5 px-4">Action Event</th>
+                  <th class="py-2.5 px-4">Entity</th>
+                  <th class="py-2.5 px-4">Actor / Persona</th>
+                  <th class="py-2.5 px-4">Transaction Details</th>
+                </tr>
+              </thead>
+              <tbody id="auditTableBody" class="divide-y divide-slate-100 font-mono text-[11px]">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/js/hms-core.js"></script>
+  <script>
+    const AUDIT_LOGS = [
+      { id: "LOG-101", timestamp: "2026-11-28 17:45:10", action: "PERSONA_SWITCH", entity: "Security", actor: "Dr. Vikram Malhotra", details: "Switched active persona to Hospital Admin" },
+      { id: "LOG-102", timestamp: "2026-11-28 17:30:22", action: "PAYMENT_SETTLED", entity: "Billing", actor: "Sanjay Singhal", details: "Processed UPI payment of ₹45,000 for INV-2026-001 (Razorpay Sim)" },
+      { id: "LOG-103", timestamp: "2026-11-28 16:55:04", action: "MEDICINE_DISPENSED", entity: "Pharmacy", actor: "Ramesh Patel", details: "Dispensed 1 vial Pantoprazole 40mg IV (Batch #PT40-992)" },
+      { id: "LOG-104", timestamp: "2026-11-28 16:10:18", action: "BED_ALLOCATED", entity: "Admission", actor: "Nurse Sunita K", details: "Admitted MRN-2026-002 (Priya Sen) to ICU Bed 102" },
+      { id: "LOG-105", timestamp: "2026-11-28 15:20:45", action: "PATIENT_REGISTERED", entity: "Patient", actor: "Admissions Desk", details: "New registration MRN-2026-004 (Amit Sharma, 48M)" },
+      { id: "LOG-106", timestamp: "2026-11-28 14:15:30", action: "LAB_SPECIMEN_RECEIVED", entity: "Laboratory", actor: "Anita Joseph", details: "Received EDTA whole blood specimen for Comprehensive Metabolic Panel" }
+    ];
+
+    function renderAuditTable() {
+      const filter = document.getElementById("auditEntityFilter").value;
+      const filtered = filter === "ALL" ? AUDIT_LOGS : AUDIT_LOGS.filter(l => l.entity === filter);
+      const tbody = document.getElementById("auditTableBody");
+      
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 font-sans text-xs">No audit events match the selected category.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-2.5 px-4 text-slate-500 whitespace-nowrap">${l.timestamp}</td>
+          <td class="py-2.5 px-4 font-sans"><span class="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded text-[10px]">${l.action}</span></td>
+          <td class="py-2.5 px-4 font-sans font-semibold text-slate-700">${l.entity}</td>
+          <td class="py-2.5 px-4 font-sans text-slate-900 font-medium">${l.actor}</td>
+          <td class="py-2.5 px-4 font-sans text-slate-600 text-xs">${l.details}</td>
+        </tr>
+      `).join("");
+      
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function saveTenantConfig() {
+      const name = document.getElementById("facilityNameInput").value;
+      const addr = document.getElementById("facilityAddressInput").value;
+      const data = HMS.getData();
+      if (data && data.hospitals && data.hospitals[0]) {
+        data.hospitals[0].name = name;
+        data.hospitals[0].address = addr;
+        HMS.saveData(data);
+      }
+      HMS.toast("Hospital entity configuration updated successfully!", "success");
+      HMS.renderLayout("settings.html");
+    }
+
+    function resetSystemData() {
+      if (confirm("Reset all local patient and billing data to factory defaults?")) {
+        localStorage.removeItem("smart_hms_enterprise_db");
+        HMS.toast("Local data reset to factory demo defaults.", "info");
+        setTimeout(() => location.reload(), 500);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      HMS.renderLayout("settings.html");
+      renderAuditTable();
+    });
+  </script>
+</body>
+</html>
