@@ -1,12 +1,12 @@
 # 🏥 Smart Hospital Management System (HMS)
 
 > **Next-Generation, Multi-Role, Intelligent Healthcare SaaS Platform**  
-> Available in two complete editions:
+> Available in two synchronized editions:
 > 1. **⚡ Full-Stack Edition**: Next.js 15, TypeScript, Supabase Cloud PostgreSQL, Prisma ORM, and Razorpay & Clerk Webhooks.
-> 2. **🌐 Pure HTML5 + Bootstrap 5 Standalone Edition**: 100% Zero-Server, runs offline by double-clicking in any browser with client-side LocalStorage persistence!
+> 2. **🌐 Pure HTML5 + Tailwind CSS + Bootstrap 5 Edition**: 100% Zero-Server, 1:1 pixel-perfect replica of the Next.js frontend, runs offline by double-clicking in any browser with client-side LocalStorage persistence!
 
 [![Live Vercel App](https://img.shields.io/badge/🚀%20Live%20App-smart--hms--five.vercel.app-0284c7?style=for-the-badge&logo=vercel&logoColor=white)](https://smart-hms-five.vercel.app)
-[![Pure HTML Edition](https://img.shields.io/badge/🌐%20Pure%20HTML%20Edition-Launch%20in%20Browser-059669?style=for-the-badge&logo=html5&logoColor=white)](https://smart-hms-five.vercel.app/html/index.html)
+[![GitHub Pages HTML Edition](https://img.shields.io/badge/🌐%20GitHub%20Pages-Live%20HTML%20Edition-059669?style=for-the-badge&logo=github&logoColor=white)](https://baibhav-kumar1.github.io/Smart-HMS/)
 [![Download PDF Guide](https://img.shields.io/badge/📄%20PDF%20Implementation%20Guide-Download%20PDF-dc2626?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://smart-hms-five.vercel.app/Smart_HMS_Implementation_Guide.pdf)
 [![Open Localhost](https://img.shields.io/badge/⚡%20Open%20Localhost-http%3A%2F%2Flocalhost%3A3000-0d9488?style=for-the-badge&logo=googlechrome&logoColor=white)](http://localhost:3000)
 
@@ -16,26 +16,42 @@
 
 | 🔗 Portal / Edition | Direct Link | Description |
 |:---|:---|:---|
-| 🚀 **Live Production App** | [https://smart-hms-five.vercel.app](https://smart-hms-five.vercel.app) | Live multi-tenant deployment hosted on Vercel |
-| 🌐 **Pure HTML Standalone Edition** | [https://smart-hms-five.vercel.app/html/index.html](https://smart-hms-five.vercel.app/html/index.html) | Zero-server HTML5 + Bootstrap 5 edition |
+| 🚀 **Live Production App (Vercel)** | [https://smart-hms-five.vercel.app](https://smart-hms-five.vercel.app) | Live multi-tenant deployment hosted on Vercel |
+| 🌐 **Live GitHub Pages (HTML Edition)** | [https://baibhav-kumar1.github.io/Smart-HMS/](https://baibhav-kumar1.github.io/Smart-HMS/) | 100% Pixel-perfect pure HTML edition deployed on GitHub Pages |
+| 🌐 **Vercel Pure HTML Suite** | [https://smart-hms-five.vercel.app/html/index.html](https://smart-hms-five.vercel.app/html/index.html) | Direct link to HTML dashboard on Vercel |
 | 📄 **Implementation Report (PDF)** | [Download PDF Guide](https://smart-hms-five.vercel.app/Smart_HMS_Implementation_Guide.pdf) | 4-page complete system architectural report |
 | 💻 **Localhost Server** | [http://localhost:3000](http://localhost:3000) | Local dev environment running on port 3000 |
 | 📁 **Double-Click HTML Launcher** | `open_html.command` | Double-click to launch HTML app directly in Safari/Chrome |
 
 ---
 
-## 🌐 Pure HTML5 + Bootstrap 5 Edition (Zero-Server Setup)
+## 🌐 Pure HTML5 + Tailwind CSS + Bootstrap 5 Edition (1:1 Pixel-Perfect Parity)
 
-If you don't want to install Node.js or run terminal commands, you can run the entire hospital application directly in your browser:
+If you don't want to install Node.js or run terminal commands, you can run the entire hospital application directly in your browser with **100% visual and functional identity to the Next.js React frontend**:
+
 * **Double click on your computer**: Double click [`open_html.command`](open_html.command) or [`html/index.html`](html/index.html).
-* **Live in browser**: Open [`/html/index.html`](https://smart-hms-five.vercel.app/html/index.html).
+* **Live on GitHub Pages**: Open [https://baibhav-kumar1.github.io/Smart-HMS/](https://baibhav-kumar1.github.io/Smart-HMS/).
+* **All 10 Standalone HTML Pages**:
+
+| Page | Localhost Link | Features & Parity |
+| :--- | :--- | :--- |
+| **Executive Dashboard** | [`/html/index.html`](http://localhost:3000/html/index.html) | 10 KPI stat cards, dual area gradient chart, ward occupancy bar chart, appointments queue |
+| **Ward & Bed Matrix** | [`/html/beds.html`](http://localhost:3000/html/beds.html) | Interactive ICU/Private/General beds with live status toggling and admission modal |
+| **Billing & Invoices** | [`/html/billing.html`](http://localhost:3000/html/billing.html) | Zero-KYC Razorpay simulator (UPI QR, Test Card, NetBanking) with instant balance recalculation |
+| **Emergency & Trauma** | [`/html/emergency.html`](http://localhost:3000/html/emergency.html) | Level-1 Trauma command banner, Red/Yellow/Green triage badges, rapid admission |
+| **Pharmacy & Stocks** | [`/html/pharmacy.html`](http://localhost:3000/html/pharmacy.html) | Stock inventory, expiry alerts, and interactive medicine dispensing |
+| **Diagnostic Laboratory**| [`/html/laboratory.html`](http://localhost:3000/html/laboratory.html) | Test order queue, specimen collection status, and pathologist approval modal |
+| **Patients Registry** | [`/html/patients.html`](http://localhost:3000/html/patients.html) | MRN search, department filters, and patient registration |
+| **Doctors Directory** | [`/html/doctors.html`](http://localhost:3000/html/doctors.html) | Specialist doctor cards, OPD consultation fees, qualifications, and duty rosters |
+| **Tenant & Role Sign-In**| [`/html/sign-in.html`](http://localhost:3000/html/sign-in.html) | 2-column hospital tenant selector and 1-click role switcher |
+
 * **Features included**:
   * 🏥 **Multi-Hospital Tenancy**: Switch between Apex Delhi, Metro Mumbai, and LifeLine Bengaluru or provision a new branch in 1 click.
   * 🛏️ **Bed Matrix**: Real-time status toggling (Available, Occupied, Maintenance, Reserved) with patient admission.
   * 💳 **Zero-KYC Razorpay Simulator**: Interactive UPI QR code, test VISA card, and net banking checkout without needing PAN or KYC.
   * 💊 **Pharmacy Inventory**: Medicine batches, expiry tracking, and real-time stock dispensing.
   * 🚨 **Emergency Triage**: Code Blue command center with sound alert simulation.
-  * 💾 **LocalStorage Engine**: All data changes, admissions, and payments are saved permanently in your browser.
+  * 💾 **LocalStorage Engine**: All data changes, admissions, and payments are saved permanently in your browser (`smart_hms_enterprise_db`).
 
 ---
 
@@ -78,13 +94,14 @@ The platform provides a distinct, tailored user experience for **9 distinct hosp
 | Layer | Technologies |
 |---|---|
 | **Frontend Framework** | **Next.js 15 (App Router)**, React 19, TypeScript |
+| **Standalone Edition** | **Pure HTML5**, **Tailwind CSS**, **Bootstrap 5**, **Vanilla JS** |
 | **Styling & Design System** | **Tailwind CSS**, Custom Healthcare Design Tokens (Navy `#0f2b48`, Teal `#0d9488`, Clean slate surfaces) |
 | **Icons & Visuals** | **Lucide Icons** |
-| **Data Visualization & BI** | **Recharts** (Area charts, Bar charts, Pie charts) |
+| **Data Visualization & BI** | **Recharts** (React) & **Chart.js** (Pure HTML) |
 | **Authentication & RBAC** | **Clerk Authentication** (`@clerk/nextjs`) + Server-Side RBAC + Zero-Friction 1-Click Role Switcher |
-| **Database & ORM** | **PostgreSQL** (Production) / **SQLite** (Local zero-setup), **Prisma ORM** (~30 Normalized Relational Models) |
+| **Database & ORM** | **Supabase PostgreSQL** / **Prisma ORM** (~30 Normalized Models) / **LocalStorage Engine** |
 | **Form Validation** | React Hook Form, **Zod** |
-| **Payments** | Modular payment gateway architecture supporting **Razorpay India**, UPI, Cash, Cards |
+| **Payments** | **Razorpay India** + Interactive Zero-KYC Razorpay Simulator (UPI QR, Cards, NetBanking) |
 | **Print & Reports** | Native PDF/Print stylesheets for Invoices, Lab Reports, and Patient Summaries |
 
 ---
@@ -94,7 +111,8 @@ The platform provides a distinct, tailored user experience for **9 distinct hosp
 ### 1. Clone & Install Dependencies
 
 ```bash
-cd smart-hms
+git clone https://github.com/Baibhav-kumar1/Smart-HMS.git
+cd Smart-HMS
 npm install
 ```
 
@@ -105,11 +123,10 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
-Default local database connection:
+Default database connection uses Cloud Supabase PostgreSQL:
 ```env
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="postgresql://postgres.[ref]:[password]@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
 ```
-*(For production PostgreSQL, simply change `DATABASE_URL="postgresql://user:password@localhost:5432/smarthms?schema=public"`)*
 
 ### 3. Initialize Database & Seed Clinical Data
 
@@ -137,7 +154,7 @@ npm run dev
 npm run build && npm run start -p 3000
 ```
 
-Open **`http://localhost:3000`** in your browser.
+Open **`http://localhost:3000`** or **`http://localhost:3000/html/index.html`** in your browser.
 
 ---
 
@@ -145,8 +162,8 @@ Open **`http://localhost:3000`** in your browser.
 
 To make evaluation frictionless, Smart HMS supports two concurrent authentication modes:
 
-1. **Production Clerk Auth**: When valid Clerk API keys (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`) are provided in `.env`, the system integrates directly with Clerk SSO, Social Logins, and session tokens.
-2. **Instant Role Switcher (Zero-Setup Preview)**: When evaluating locally without needing 9 separate Clerk email accounts, click the **Role Badge** on the top navigation bar to switch personas on the fly:
+1. **Production Clerk Auth**: When valid Clerk API keys are provided in `.env`, the system integrates directly with Clerk SSO, Social Logins, and session tokens.
+2. **Instant Role Switcher (Zero-Setup Preview)**: Click the **Role Badge** on the top navigation bar or use the role switcher on the sign-in page to switch personas on the fly:
    - 🏥 **Hospital Admin** (`admin@smarthms.local`)
    - 🩺 **Doctor** (`doctor@smarthms.local`)
    - 👩‍⚕️ **Nurse** (`nurse@smarthms.local`)
