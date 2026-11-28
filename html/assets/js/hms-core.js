@@ -1,7 +1,6 @@
 /**
  * Smart HMS - Core Browser Runtime & Data Engine
- * Powered by LocalStorage with multi-tenant hospital support,
- * real-time bed management, pharmacy inventory, and Razorpay simulation.
+ * Pixel-perfect Tailwind & Lucide layout matching Next.js 15
  */
 
 const HMS_DEFAULT_DATA = {
@@ -104,7 +103,6 @@ const HMS_DEFAULT_DATA = {
   ]
 };
 
-// Singleton Controller
 window.HMS = {
   KEY: "smart_hms_enterprise_db",
 
@@ -117,7 +115,6 @@ window.HMS = {
       }
       return JSON.parse(stored);
     } catch (e) {
-      console.warn("Using in-memory HMS fallback:", e);
       return HMS_DEFAULT_DATA;
     }
   },
@@ -153,7 +150,6 @@ window.HMS = {
     return "₹" + Number(val || 0).toLocaleString("en-IN");
   },
 
-  // Patients
   getPatients() {
     const data = this.getData();
     return data.patients.filter(p => p.hospitalId === data.activeHospitalId);
@@ -172,8 +168,6 @@ window.HMS = {
       status: "ADMITTED"
     };
     data.patients.unshift(newRecord);
-
-    // If bed assigned, mark bed as occupied
     if (patient.bed) {
       const b = data.beds.find(bed => bed.code === patient.bed && bed.hospitalId === data.activeHospitalId);
       if (b) {
@@ -181,12 +175,10 @@ window.HMS = {
         b.patient = patient.name;
       }
     }
-
     this.saveData(data);
     return newRecord;
   },
 
-  // Beds
   getBeds() {
     const data = this.getData();
     return data.beds.filter(b => b.hospitalId === data.activeHospitalId);
@@ -203,7 +195,6 @@ window.HMS = {
     }
   },
 
-  // Invoices & Billing
   getInvoices() {
     const data = this.getData();
     return data.invoices.filter(i => i.hospitalId === data.activeHospitalId);
@@ -220,7 +211,6 @@ window.HMS = {
     }
   },
 
-  // Medicines
   getPharmacy() {
     const data = this.getData();
     return data.pharmacy.filter(m => m.hospitalId === data.activeHospitalId);
@@ -237,187 +227,322 @@ window.HMS = {
     }
   },
 
-  // Doctors
   getDoctors() {
     const data = this.getData();
     return data.doctors.filter(d => d.hospitalId === data.activeHospitalId);
   },
 
-  // Labs
   getLabTests() {
     const data = this.getData();
     return data.labTests.filter(l => l.hospitalId === data.activeHospitalId);
   },
 
-  // Emergency
   getEmergency() {
     const data = this.getData();
     return data.emergency.filter(e => e.hospitalId === data.activeHospitalId);
   },
 
-  // Notification Toast Helper
   toast(message, type = "success") {
     const container = document.getElementById("toastContainer") || (() => {
       const div = document.createElement("div");
       div.id = "toastContainer";
-      div.className = "toast-container position-fixed bottom-0 end-0 p-3";
-      div.style.zIndex = "99999";
+      div.className = "fixed bottom-5 right-5 z-50 flex flex-col gap-2";
       document.body.appendChild(div);
       return div;
     })();
 
     const toastEl = document.createElement("div");
-    const bgClass = type === "success" ? "text-bg-success" : type === "danger" ? "text-bg-danger" : "text-bg-primary";
-    toastEl.className = `toast align-items-center ${bgClass} border-0 show shadow-lg`;
-    toastEl.setAttribute("role", "alert");
+    const bgClass = type === "danger" ? "bg-rose-600 text-white" : "bg-navy-900 text-white";
+    toastEl.className = `px-4 py-3 rounded-xl shadow-lg font-semibold text-xs flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 ${bgClass}`;
     toastEl.innerHTML = `
-      <div class="d-flex">
-        <div class="toast-body fw-semibold py-3 px-3">
-          ${message}
-        </div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-      </div>
+      <span>${message}</span>
+      <button class="opacity-75 hover:opacity-100 text-sm ml-auto" onclick="this.parentElement.remove()">&times;</button>
     `;
     container.appendChild(toastEl);
     setTimeout(() => {
-      toastEl.classList.remove("show");
-      setTimeout(() => toastEl.remove(), 400);
-    }, 3500);
+      toastEl.remove();
+    }, 4000);
   },
 
-  // Renders standard header and sidebar across all HTML pages
-  renderLayout(activePageTitle = "Dashboard") {
+  // Injects the exact Pixel-Perfect Tailwind Navigation & Sidebar
+  renderLayout(activePage = "dashboard.html") {
     const currentHosp = this.getCurrentHospital();
     const data = this.getData();
     const currentRole = this.getCurrentRole();
 
-    // Top Navigation
+    // 1. Exact Header
     const headerEl = document.getElementById("hmsHeader");
     if (headerEl) {
+      headerEl.className = "h-16 border-b border-slate-200/90 bg-white sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6";
       headerEl.innerHTML = `
-        <div class="d-flex align-items-center justify-content-between w-100">
-          <div class="d-flex align-items-center gap-3">
-            <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas">
-              <i class="bi bi-list fs-5"></i>
+        <!-- Left: Mobile Toggle & Search -->
+        <div class="flex items-center gap-3">
+          <button id="mobileMenuToggle" class="md:hidden p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+
+          <div class="md:hidden flex items-center gap-2">
+            <div class="h-8 w-8 rounded-lg bg-navy-900 text-white flex items-center justify-center">
+              <i data-lucide="heart-pulse" class="h-4 w-4 text-teal-400"></i>
+            </div>
+            <span class="font-bold text-slate-900 text-sm">Smart HMS</span>
+          </div>
+
+          <!-- Global Search Bar (Desktop) -->
+          <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100/80 border border-slate-200/60 w-72 text-slate-400 focus-within:border-navy-700 focus-within:bg-white transition-all">
+            <i data-lucide="search" class="h-4 w-4 text-slate-400 shrink-0"></i>
+            <input
+              type="text"
+              placeholder="Search patients, doctors, beds..."
+              class="bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none w-full"
+            />
+            <kbd class="hidden lg:inline-flex px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white border border-slate-200 rounded">
+              ⌘K
+            </kbd>
+          </div>
+        </div>
+
+        <!-- Right: Actions, Notifications, Hospital Switcher, Role Switcher, Profile -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Hospital Tenant Switcher Dropdown -->
+          <div class="relative" id="hospitalDropdownWrapper">
+            <button
+              id="hospDropdownBtn"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100 hover:border-slate-300 transition-all text-xs font-medium text-slate-800"
+              title="Switch Hospital Tenant"
+            >
+              <div class="h-5 w-5 rounded-md bg-teal-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="building-2" class="h-3 w-3"></i>
+              </div>
+              <div class="text-left hidden sm:block">
+                <span class="font-bold text-slate-900 block truncate max-w-[130px] md:max-w-[160px]">
+                  ${currentHosp.name}
+                </span>
+                <span class="text-[10px] text-teal-700 font-mono font-semibold block leading-tight">
+                  ${currentHosp.code}
+                </span>
+              </div>
+              <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
             </button>
-            <div class="d-flex align-items-center gap-2">
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1.5 fw-bold">
-                <i class="bi bi-hospital me-1"></i> ${currentHosp.code}
-              </span>
-              <div class="dropdown">
-                <button class="btn btn-sm btn-light border dropdown-toggle fw-bold text-dark text-start" type="button" data-bs-toggle="dropdown">
-                  ${currentHosp.name} <span class="badge text-bg-secondary ms-1">${currentHosp.city}</span>
-                </button>
-                <ul class="dropdown-menu shadow-lg">
-                  <li class="dropdown-header text-uppercase fs-7 fw-bold">Select Active Facility</li>
-                  ${data.hospitals.map(h => `
-                    <li>
-                      <a class="dropdown-item d-flex align-items-center justify-content-between ${h.id === currentHosp.id ? 'active fw-bold' : ''}" 
-                         href="javascript:void(0)" onclick="HMS.switchHospital('${h.id}')">
-                        <span><i class="bi bi-building me-2"></i>${h.name}</span>
-                        <small class="text-muted ms-2">${h.city}</small>
-                      </a>
-                    </li>
-                  `).join("")}
-                  <li><hr class="dropdown-divider"></li>
-                  <li>
-                    <a class="dropdown-item text-primary fw-semibold" href="sign-in.html">
-                      <i class="bi bi-plus-circle me-2"></i>Switch or Join Facility...
-                    </a>
-                  </li>
-                </ul>
+
+            <div id="hospDropdownMenu" class="hidden absolute right-0 sm:left-0 mt-2 w-72 bg-white rounded-xl shadow-card border border-slate-200 py-2 z-50">
+              <div class="px-3 pb-2 border-b border-slate-100">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                  Active Hospital Tenant
+                </span>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Switch multi-hospital tenant database context:
+                </p>
+              </div>
+
+              <div class="max-h-64 overflow-y-auto py-1 divide-y divide-slate-50">
+                ${data.hospitals.map(h => {
+                  const isSelected = h.id === currentHosp.id;
+                  return `
+                    <button
+                      onclick="HMS.switchHospital('${h.id}')"
+                      class="w-full px-3 py-2 text-left flex items-start justify-between gap-2 transition-colors ${
+                        isSelected
+                          ? 'bg-teal-50/70 text-teal-950 font-semibold'
+                          : 'hover:bg-slate-50 text-slate-700'
+                      }"
+                    >
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs truncate font-bold text-slate-900">${h.name}</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-[10px] text-slate-500 mt-0.5 font-normal">
+                          <span class="font-mono font-semibold text-teal-700">${h.code}</span>
+                          <span>•</span>
+                          <span>${h.city}</span>
+                          <span>•</span>
+                          <span>${h.totalBeds} Beds</span>
+                        </div>
+                      </div>
+                      ${isSelected ? `<i data-lucide="check" class="h-4 w-4 text-teal-600 shrink-0 mt-0.5"></i>` : ''}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="pt-2 px-2 border-t border-slate-100">
+                <a
+                  href="sign-in.html"
+                  class="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-navy-900 hover:bg-navy-800 text-white font-semibold text-xs shadow-xs transition-colors"
+                >
+                  <i data-lucide="plus" class="h-3.5 w-3.5"></i> Register New Hospital
+                </a>
               </div>
             </div>
           </div>
 
-          <div class="d-flex align-items-center gap-3">
-            <!-- Role Switcher -->
-            <div class="dropdown d-none d-sm-block">
-              <button class="btn btn-sm btn-outline-dark dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown">
-                <i class="bi bi-person-badge me-1"></i> Role: <strong>${currentRole.replace('_', ' ')}</strong>
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                <li class="dropdown-header text-uppercase fs-7 fw-bold">Switch Simulation Role</li>
-                ${["HOSPITAL_ADMIN", "DOCTOR", "NURSE", "PHARMACIST", "LAB_TECH", "CASHIER", "PATIENT"].map(r => `
-                  <li>
-                    <a class="dropdown-item ${r === currentRole ? 'active fw-bold' : ''}" href="javascript:void(0)" onclick="HMS.switchRole('${r}')">
-                      ${r.replace('_', ' ')}
-                    </a>
-                  </li>
-                `).join("")}
-              </ul>
-            </div>
+          <!-- Role Switcher Dropdown -->
+          <div class="relative" id="roleDropdownWrapper">
+            <button
+              id="roleDropdownBtn"
+              class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 transition-colors shadow-xs"
+            >
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="shield" class="h-3.5 w-3.5 text-navy-800"></i>
+                <span class="text-xs font-semibold text-slate-800 hidden sm:inline">
+                  ${currentRole.replace("_", " ")}
+                </span>
+              </div>
+              <i data-lucide="chevron-down" class="h-3 w-3 text-slate-400"></i>
+            </button>
 
-            <!-- Emergency Alert Pill -->
-            <a href="emergency.html" class="btn btn-sm btn-danger fw-bold pulse-badge shadow-sm">
-              <i class="bi bi-exclamation-triangle-fill me-1"></i> CODE BLUE
-            </a>
+            <div id="roleDropdownMenu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-card border border-slate-200 py-1.5 z-50">
+              <div class="px-3 py-1.5 border-b border-slate-100">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Select User Persona</span>
+              </div>
+              ${["HOSPITAL_ADMIN", "DOCTOR", "NURSE", "PHARMACIST", "LAB_TECH", "CASHIER", "PATIENT"].map(r => `
+                <button
+                  onclick="HMS.switchRole('${r}')"
+                  class="w-full px-3 py-1.5 text-left text-xs font-medium flex items-center justify-between ${
+                    r === currentRole ? 'bg-navy-900 text-white font-bold' : 'text-slate-700 hover:bg-slate-50'
+                  }"
+                >
+                  <span>${r.replace("_", " ")}</span>
+                  ${r === currentRole ? `<i data-lucide="check" class="h-3.5 w-3.5 text-teal-400"></i>` : ''}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Central Notification Center -->
+          <button class="relative p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors" onclick="HMS.toast('All systems operational. No unread critical alerts.', 'primary')">
+            <i data-lucide="bell" class="h-4 w-4"></i>
+            <span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+          </button>
+
+          <!-- User Profile Avatar -->
+          <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+            <div class="h-8 w-8 rounded-full bg-navy-800 text-white font-semibold flex items-center justify-center text-xs shadow-xs">
+              V
+            </div>
+            <div class="hidden lg:block text-left">
+              <p class="text-xs font-semibold text-slate-900 truncate max-w-[120px]">Dr. Vikram Malhotra</p>
+              <p class="text-[10px] text-slate-500 capitalize">${currentRole.replace("_", " ").toLowerCase()}</p>
+            </div>
           </div>
         </div>
       `;
     }
 
-    // Sidebar Navigation
-    const sidebarItems = [
-      { href: "dashboard.html", icon: "bi-speedometer2", label: "Dashboard" },
-      { href: "beds.html", icon: "bi-hospital", label: "Bed Matrix & ICU" },
-      { href: "billing.html", icon: "bi-credit-card-2-front", label: "Billing & Razorpay" },
-      { href: "patients.html", icon: "bi-people", label: "Patients & EMR" },
-      { href: "pharmacy.html", icon: "bi-capsule", label: "Pharmacy Stock" },
-      { href: "doctors.html", icon: "bi-person-badge", label: "Doctors & OPD" },
-      { href: "emergency.html", icon: "bi-heart-pulse", label: "Emergency Triage" },
-      { href: "laboratory.html", icon: "bi-clipboard2-pulse", label: "Laboratory" },
-      { href: "sign-in.html", icon: "bi-box-arrow-right", label: "Switch Hospital" }
-    ];
-
-    const makeNavLinks = () => sidebarItems.map(item => {
-      const isActive = window.location.pathname.endsWith(item.href) || 
-                      (item.href === "dashboard.html" && (window.location.pathname.endsWith("index.html") || window.location.pathname.endsWith("/")));
-      return `
-        <li class="nav-item">
-          <a class="nav-link py-2.5 px-3 rounded-3 d-flex align-items-center gap-2.5 ${isActive ? 'active bg-primary text-white fw-bold shadow-sm' : 'text-slate-600 hover-bg-slate'}" 
-             href="${item.href}">
-            <i class="bi ${item.icon} fs-5"></i>
-            <span>${item.label}</span>
-          </a>
-        </li>
-      `;
-    }).join("");
-
+    // 2. Exact Sidebar
     const sidebarEl = document.getElementById("hmsSidebar");
     if (sidebarEl) {
+      sidebarEl.className = "hidden md:flex flex-col border-r border-slate-200/90 bg-white transition-all duration-300 relative select-none w-64 shrink-0";
+      
+      const navItems = [
+        { href: "dashboard.html", icon: "layout-dashboard", title: "Main Dashboard" },
+        { href: "emergency.html", icon: "shield-alert", title: "Emergency & Triage", badge: "24/7" },
+        { href: "patients.html", icon: "users", title: "Patients Registry" },
+        { href: "beds.html", icon: "bed-double", title: "Ward & Bed Matrix" },
+        { href: "pharmacy.html", icon: "pill", title: "Pharmacy & Stocks" },
+        { href: "laboratory.html", icon: "flask-conical", title: "Laboratory & Diagnostics" },
+        { href: "billing.html", icon: "receipt", title: "Billing & Invoices" },
+        { href: "doctors.html", icon: "user-check", title: "Doctors Directory" },
+        { href: "sign-in.html", icon: "building-2", title: "Switch Hospital" }
+      ];
+
       sidebarEl.innerHTML = `
-        <div class="p-3 border-bottom d-flex align-items-center gap-2">
-          <div class="h-9 w-9 rounded-3 bg-primary text-white d-flex align-items-center justify-content-center shadow-sm">
-            <i class="bi bi-heart-pulse-fill fs-5"></i>
-          </div>
-          <div>
-            <h6 class="mb-0 fw-bold text-dark lh-sm">Smart HMS</h6>
-            <small class="text-muted fs-8 fw-semibold text-uppercase tracking-wider">Enterprise HTML</small>
-          </div>
-        </div>
-        <div class="p-3">
-          <ul class="nav nav-pills flex-column gap-1">
-            ${makeNavLinks()}
-          </ul>
-        </div>
-        <div class="mt-auto p-3 border-top bg-light-subtle">
-          <div class="d-flex align-items-center gap-2">
-            <div class="rounded-circle bg-success text-white p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
-              <i class="bi bi-shield-check fs-6"></i>
+        <!-- Brand & Hospital Header -->
+        <div class="h-16 border-b border-slate-100 flex items-center justify-between px-4">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="h-9 w-9 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="heart-pulse" class="h-5 w-5 text-teal-400"></i>
             </div>
-            <div>
-              <div class="fw-bold fs-7 text-dark">Standalone Edition</div>
-              <div class="text-muted fs-8">100% Zero-Server HTML</div>
+            <div class="min-w-0">
+              <h1 class="text-sm font-bold text-slate-900 truncate">Smart HMS</h1>
+              <p class="text-[11px] text-teal-700 font-medium truncate">${currentHosp.name}</p>
             </div>
+          </div>
+          <button id="sidebarToggleCollapse" class="hidden lg:flex p-1 rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Items -->
+        <div class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+          ${navItems.map(item => {
+            const isActive = window.location.pathname.endsWith(item.href) || 
+                            (item.href === "dashboard.html" && (window.location.pathname.endsWith("index.html") || window.location.pathname.endsWith("/")));
+            return `
+              <a
+                href="${item.href}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all group relative ${
+                  isActive
+                    ? 'bg-navy-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+                }"
+              >
+                <i data-lucide="${item.icon}" class="h-4 w-4 shrink-0 transition-colors ${
+                  isActive ? 'text-teal-400' : 'text-slate-400 group-hover:text-slate-600'
+                }"></i>
+                <span class="truncate flex-1">${item.title}</span>
+                ${item.badge ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-rose-500 text-white">${item.badge}</span>` : ''}
+              </a>
+            `;
+          }).join("")}
+        </div>
+
+        <!-- Footer Info -->
+        <div class="p-3 border-t border-slate-100">
+          <div class="px-2 py-2 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="activity" class="h-3.5 w-3.5 text-emerald-500 animate-pulse"></i>
+              <span class="text-[11px] font-medium text-slate-600">Core Systems Online</span>
+            </div>
+            <span class="text-[10px] font-mono text-slate-400">v1.0.0</span>
           </div>
         </div>
       `;
+    }
+
+    // Toggle dropdowns
+    const hospBtn = document.getElementById("hospDropdownBtn");
+    const hospMenu = document.getElementById("hospDropdownMenu");
+    if (hospBtn && hospMenu) {
+      hospBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        hospMenu.classList.toggle("hidden");
+        document.getElementById("roleDropdownMenu")?.classList.add("hidden");
+      });
+    }
+
+    const roleBtn = document.getElementById("roleDropdownBtn");
+    const roleMenu = document.getElementById("roleDropdownMenu");
+    if (roleBtn && roleMenu) {
+      roleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        roleMenu.classList.toggle("hidden");
+        document.getElementById("hospDropdownMenu")?.classList.add("hidden");
+      });
+    }
+
+    document.addEventListener("click", () => {
+      hospMenu?.classList.add("hidden");
+      roleMenu?.classList.add("hidden");
+    });
+
+    // Sidebar collapse toggle
+    const collapseBtn = document.getElementById("sidebarToggleCollapse");
+    if (collapseBtn && sidebarEl) {
+      collapseBtn.addEventListener("click", () => {
+        sidebarEl.classList.toggle("w-64");
+        sidebarEl.classList.toggle("w-20");
+      });
+    }
+
+    // Re-create all Lucide icons
+    if (window.lucide) {
+      window.lucide.createIcons();
     }
   }
 };
 
-// Initialize on DOM load
+// Auto-run on DOM ready
 document.addEventListener("DOMContentLoaded", () => {
   HMS.getData();
   HMS.renderLayout();

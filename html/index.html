@@ -4,13 +4,461 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart HMS - Hospital Management System</title>
-  <meta http-equiv="refresh" content="0; url=dashboard.html">
-  <script>window.location.href = "dashboard.html";</script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind Config matching Next.js tailwind.config.ts -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              50: "#f4f6f8",
+              100: "#e8ecf1",
+              200: "#cad5e0",
+              300: "#9db3c7",
+              400: "#6b8ca9",
+              500: "#486d8e",
+              600: "#375573",
+              700: "#2d445c",
+              800: "#1b334d",
+              900: "#0f2336",
+              950: "#091420",
+            },
+            teal: {
+              50: "#f0fdfa",
+              100: "#ccfbf1",
+              200: "#99f6e4",
+              300: "#5eead4",
+              400: "#2dd4bf",
+              500: "#14b8a6",
+              600: "#0d9488",
+              700: "#0f766e",
+              800: "#115e59",
+              900: "#134e4a",
+            },
+            primary: {
+              DEFAULT: "#0f2b48",
+            }
+          },
+          boxShadow: {
+            card: "0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)",
+            "card-hover": "0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)",
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN for Exact Recharts Emulation -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="assets/css/hms-style.css">
 </head>
-<body style="font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background-color: #f8fafc;">
-  <div style="text-align: center;">
-    <h2>Redirecting to Smart HMS Portal...</h2>
-    <p><a href="dashboard.html" style="color: #0284c7; text-decoration: none; font-weight: bold;">Click here if not redirected automatically</a></p>
+<body class="bg-slate-50 font-sans antialiased text-slate-900">
+
+  <div class="flex min-h-screen">
+    <!-- Pixel-Perfect Exact Sidebar -->
+    <aside id="hmsSidebar"></aside>
+
+    <!-- App Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <!-- Pixel-Perfect Exact Header -->
+      <header id="hmsHeader"></header>
+
+      <!-- Main Dashboard Content -->
+      <main class="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <!-- Top Banner & Quick Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Hospital Executive Overview</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Real-time telemetry, bed allocation, financial cash flow, and clinical department operations.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a href="emergency.html" class="inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-xs transition-colors shadow-sm bg-rose-600 hover:bg-rose-700 text-white h-9 px-3">
+              <i data-lucide="shield-alert" class="h-4 w-4"></i> Emergency Triage
+            </a>
+            <a href="patients.html" class="inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-xs transition-colors shadow-sm bg-navy-900 hover:bg-navy-800 text-white h-9 px-3">
+              <i data-lucide="calendar" class="h-4 w-4"></i> Schedule Visit
+            </a>
+          </div>
+        </div>
+
+        <!-- Primary KPI Grid (10 KPIs identical to Next.js) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <!-- 1. Total Patients -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Patients</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiPatients">8</h4>
+                <p class="text-xs text-slate-500 mt-1">Registered health records</p>
+                <div class="flex items-center gap-1.5 mt-2.5">
+                  <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">+14%</span>
+                  <span class="text-[11px] text-slate-400">vs last month</span>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-blue-50 text-blue-600 border-blue-100">
+                <i data-lucide="users" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Total Doctors -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Doctors</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiDoctors">4</h4>
+                <p class="text-xs text-slate-500 mt-1">Specialists & Consultants</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-emerald-50 text-emerald-600 border-emerald-100">
+                <i data-lucide="user-check" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Total Staff -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Staff</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight">7</h4>
+                <p class="text-xs text-slate-500 mt-1">Nurses & Clinical Team</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-teal-50 text-teal-600 border-teal-100">
+                <i data-lucide="briefcase" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Appointments Today -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Appointments Today</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight">0</h4>
+                <p class="text-xs text-slate-500 mt-1">Tokens scheduled</p>
+                <div class="flex items-center gap-1.5 mt-2.5">
+                  <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">+8%</span>
+                  <span class="text-[11px] text-slate-400">vs last month</span>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-purple-50 text-purple-600 border-purple-100">
+                <i data-lucide="calendar" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Bed Occupancy -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Bed Occupancy</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiOccupancyRate">19%</h4>
+                <p class="text-xs text-slate-500 mt-1" id="kpiOccupancyDetail">6 occupied / 32 total</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-amber-50 text-amber-600 border-amber-100">
+                <i data-lucide="bed-double" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Available Beds -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Available Beds</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiAvailBeds">24</h4>
+                <p class="text-xs text-slate-500 mt-1">Ready for admission</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-emerald-50 text-emerald-600 border-emerald-100">
+                <i data-lucide="bed-double" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. Total Revenue -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Revenue</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiRevenue">₹85,000</h4>
+                <p class="text-xs text-slate-500 mt-1">Reconciled collections</p>
+                <div class="flex items-center gap-1.5 mt-2.5">
+                  <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">+18%</span>
+                  <span class="text-[11px] text-slate-400">vs last month</span>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-emerald-50 text-emerald-600 border-emerald-100">
+                <i data-lucide="dollar-sign" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. Pending Payments -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Pending Payments</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiPendingPay">₹5,000</h4>
+                <p class="text-xs text-slate-500 mt-1">Outstanding balances</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-amber-50 text-amber-600 border-amber-100">
+                <i data-lucide="alert-circle" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. Emergency Cases -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Emergency Cases</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiEmergency">2</h4>
+                <p class="text-xs text-slate-500 mt-1">Active trauma admissions</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-rose-50 text-rose-600 border-rose-100">
+                <i data-lucide="shield-alert" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. Pending Lab Tests -->
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Pending Lab Tests</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiLabs">3</h4>
+                <p class="text-xs text-slate-500 mt-1">In processing & review</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-blue-50 text-blue-600 border-blue-100">
+                <i data-lucide="flask-conical" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recharts Analytics Charts Grid (1:1 identical to Next.js) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Patient Volume & Revenue Analytics -->
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-card overflow-hidden lg:col-span-2">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Patient Volume & Revenue Growth</h3>
+                <p class="text-xs text-slate-500">Monthly patient footfall correlated with collections (₹)</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1.5 text-slate-600">
+                  <span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span> Patients
+                </span>
+                <span class="flex items-center gap-1.5 text-slate-600">
+                  <span class="h-2.5 w-2.5 rounded-full bg-teal-500"></span> Revenue (₹)
+                </span>
+              </div>
+            </div>
+            <div class="p-6 h-72">
+              <canvas id="patientRevenueChart" class="w-full h-full"></canvas>
+            </div>
+          </div>
+
+          <!-- Ward Bed Occupancy Breakdown -->
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-card overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Bed Occupancy by Ward</h3>
+                <p class="text-xs text-slate-500">Live capacity utilization</p>
+              </div>
+              <a href="beds.html" class="text-xs text-blue-600 hover:underline flex items-center gap-0.5 font-medium">
+                Matrix <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
+              </a>
+            </div>
+            <div class="p-6 h-72">
+              <canvas id="wardOccupancyChart" class="w-full h-full"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Column Layout: Today's Appointments & Recent Activity Trail -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Today's Schedule -->
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-card overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="calendar" class="h-4 w-4 text-blue-600"></i>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Today's Appointment Schedule</h3>
+                  <p class="text-xs text-slate-500">Real-time consultation queue & token management</p>
+                </div>
+              </div>
+              <a href="patients.html" class="text-xs text-blue-600 hover:underline font-medium">
+                View all
+              </a>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+              <div class="p-8 text-center text-xs text-slate-400">No appointments scheduled for today.</div>
+            </div>
+          </div>
+
+          <!-- Audit Trail & Recent Hospital Activities -->
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-card overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="activity" class="h-4 w-4 text-teal-600"></i>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Hospital Activity & Audit Trail</h3>
+                  <p class="text-xs text-slate-500">Timestamped logs across all departments</p>
+                </div>
+              </div>
+              <span class="text-xs text-blue-600 hover:underline font-medium cursor-pointer">
+                Audit log
+              </span>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+              <div class="p-8 text-center text-xs text-slate-400">No recent hospital activity recorded.</div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
   </div>
+
+  <!-- Core Scripts -->
+  <script src="assets/js/hms-core.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Load Data from HMS Engine
+      const patients = HMS.getPatients();
+      const doctors = HMS.getDoctors();
+      const beds = HMS.getBeds();
+      const invoices = HMS.getInvoices();
+      const emergency = HMS.getEmergency();
+      const labs = HMS.getLabTests();
+
+      // Populate KPIs
+      document.getElementById("kpiPatients").textContent = patients.length;
+      document.getElementById("kpiDoctors").textContent = doctors.length;
+      
+      const occupiedBeds = beds.filter(b => b.status === "OCCUPIED").length;
+      const totalBeds = beds.length;
+      const occRate = totalBeds > 0 ? Math.round((occupiedBeds / totalBeds) * 100) : 0;
+      document.getElementById("kpiOccupancyRate").textContent = occRate + "%";
+      document.getElementById("kpiOccupancyDetail").textContent = `${occupiedBeds} occupied / ${totalBeds} total`;
+      document.getElementById("kpiAvailBeds").textContent = beds.filter(b => b.status === "AVAILABLE").length;
+
+      const totalRevenue = invoices.reduce((acc, i) => acc + (i.paid || 0), 0);
+      document.getElementById("kpiRevenue").textContent = HMS.formatCurrency(totalRevenue);
+
+      const pendingPay = invoices.reduce((acc, i) => acc + Math.max(0, i.total - i.paid), 0);
+      document.getElementById("kpiPendingPay").textContent = HMS.formatCurrency(pendingPay);
+
+      document.getElementById("kpiEmergency").textContent = emergency.length;
+      document.getElementById("kpiLabs").textContent = labs.length;
+
+      // 2. Render Chart 1: Patient Volume & Revenue Growth (Matching Recharts)
+      const ctx1 = document.getElementById("patientRevenueChart").getContext("2d");
+      const months = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
+      const patientData = [120, 145, 190, 230, 280, 340];
+      const revenueData = [420, 510, 640, 780, 910, 1050]; // in thousands
+
+      const blueGradient = ctx1.createLinearGradient(0, 0, 0, 260);
+      blueGradient.addColorStop(0, "rgba(37, 99, 235, 0.25)");
+      blueGradient.addColorStop(1, "rgba(37, 99, 235, 0.0)");
+
+      const tealGradient = ctx1.createLinearGradient(0, 0, 0, 260);
+      tealGradient.addColorStop(0, "rgba(13, 148, 136, 0.25)");
+      tealGradient.addColorStop(1, "rgba(13, 148, 136, 0.0)");
+
+      new Chart(ctx1, {
+        type: "line",
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: "Patients",
+              data: patientData,
+              borderColor: "#2563eb",
+              backgroundColor: blueGradient,
+              fill: true,
+              tension: 0.4,
+              borderWidth: 2,
+              pointRadius: 3,
+            },
+            {
+              label: "Revenue (₹k)",
+              data: revenueData,
+              borderColor: "#0d9488",
+              backgroundColor: tealGradient,
+              fill: true,
+              tension: 0.4,
+              borderWidth: 2,
+              pointRadius: 3,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0f2336",
+              titleColor: "#ffffff",
+              bodyColor: "#ffffff",
+              cornerRadius: 8,
+              padding: 10,
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { grid: { color: "#f1f5f9" } }
+          }
+        }
+      });
+
+      // 3. Render Chart 2: Bed Occupancy by Ward (Horizontal Bar Chart)
+      const ctx2 = document.getElementById("wardOccupancyChart").getContext("2d");
+      new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: ["ICU-A", "PRIV-1", "GEN-2"],
+          datasets: [{
+            data: [50, 33, 25],
+            backgroundColor: "#0f2b48",
+            borderRadius: 4,
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#0f2336",
+              callbacks: {
+                label: (ctx) => `${ctx.raw}% Occupied`
+              }
+            }
+          },
+          scales: {
+            x: { max: 100, grid: { color: "#f1f5f9" } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Initialize Lucide Icons
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
 </body>
 </html>

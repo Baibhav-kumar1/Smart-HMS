@@ -3,199 +3,200 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pharmacy Inventory & Batches - Smart HMS</title>
-  <!-- Bootstrap 5 CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Custom HMS Stylesheet -->
+  <title>Pharmacy & Stocks - Smart HMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 700: '#2d445c', 800: '#1b334d', 900: '#0f2336' },
+            teal: { 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' },
+            primary: { DEFAULT: '#0f2b48' }
+          },
+          boxShadow: {
+            card: "0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)",
+            "card-hover": "0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)",
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="assets/css/hms-style.css">
 </head>
-<body>
+<body class="bg-slate-50 font-sans antialiased text-slate-900">
 
-  <div class="app-layout">
-    <!-- Desktop Sidebar -->
-    <aside class="app-sidebar d-none d-lg-flex" id="hmsSidebar"></aside>
+  <div class="flex min-h-screen">
+    <aside id="hmsSidebar"></aside>
 
-    <!-- Mobile Offcanvas Sidebar -->
-    <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarOffcanvas">
-      <div class="offcanvas-header border-bottom">
-        <h5 class="offcanvas-title fw-bold">Smart HMS</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-      </div>
-      <div class="offcanvas-body p-0 d-flex flex-column" id="mobileSidebarBody"></div>
-    </div>
+    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <header id="hmsHeader"></header>
 
-    <!-- Main Content Area -->
-    <div class="app-content">
-      <!-- Sticky Top Header -->
-      <header class="app-header" id="hmsHeader"></header>
-
-      <!-- Main Pharmacy Content -->
-      <main class="p-4 p-lg-5">
-        <div class="d-flex flex-column flex-md-row md-align-items-center justify-content-between gap-3 mb-4">
+      <main class="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <!-- Title & Buttons -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 class="fw-bold text-dark mb-1">Central Pharmacy & Medicine Inventory</h3>
-            <p class="text-muted fs-7 mb-0">
-              Live pharmaceutical stock levels, batch expiry tracking, and real-time medicine dispensing.
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Pharmacy & Medicine Inventory</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Formulary drug catalog, real-time stock levels, automated low-stock warnings, and transactional dispensing.
             </p>
           </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-primary btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#addMedModal">
-              <i class="bi bi-plus-circle me-1"></i> Add Medicine Batch
+
+          <div class="flex items-center gap-2">
+            <button onclick="document.getElementById('addMedModal').classList.remove('hidden')" class="inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-xs transition-colors shadow-sm bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 h-9 px-3">
+              <i data-lucide="plus" class="h-4 w-4"></i> Add Medicine
+            </button>
+            <button onclick="document.getElementById('dispenseModal').classList.remove('hidden')" class="inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-xs transition-colors shadow-sm bg-navy-900 hover:bg-navy-800 text-white h-9 px-3">
+              <i data-lucide="shopping-cart" class="h-4 w-4"></i> Dispense Medicines
             </button>
           </div>
         </div>
 
-        <!-- Inventory Stats -->
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-xl-3">
-            <div class="card stat-card p-3 h-100">
-              <span class="text-muted fs-8 text-uppercase fw-bold">Total Formulations</span>
-              <h3 class="fw-bold text-dark font-mono my-1" id="kpiMedCount">0</h3>
-              <small class="text-muted fs-8">Catalogued items</small>
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Catalog Medicines</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiMedCount">0</h4>
+                <p class="text-xs text-slate-500 mt-1">Formulary inventory</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-blue-50 text-blue-600 border-blue-100">
+                <i data-lucide="pill" class="h-5 w-5"></i>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-xl-3">
-            <div class="card stat-card p-3 h-100">
-              <span class="text-muted fs-8 text-uppercase fw-bold text-warning">Low Stock Reorders</span>
-              <h3 class="fw-bold text-warning font-mono my-1" id="kpiMedLow">0</h3>
-              <small class="text-muted fs-8">Below reorder threshold</small>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Low Stock Warnings</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight text-rose-600" id="kpiMedLow">0</h4>
+                <p class="text-xs text-slate-500 mt-1">Below reorder threshold</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-rose-50 text-rose-600 border-rose-100">
+                <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-xl-3">
-            <div class="card stat-card p-3 h-100">
-              <span class="text-muted fs-8 text-uppercase fw-bold text-danger">Expiring Soon (30 Days)</span>
-              <h3 class="fw-bold text-danger font-mono my-1" id="kpiMedExp">0</h3>
-              <small class="text-muted fs-8">Batch expiry scanner</small>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Expired / Critical</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight text-amber-600" id="kpiMedExp">0</h4>
+                <p class="text-xs text-slate-500 mt-1">Expiring within 30 days</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-amber-50 text-amber-600 border-amber-100">
+                <i data-lucide="calendar" class="h-5 w-5"></i>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-xl-3">
-            <div class="card stat-card p-3 h-100">
-              <span class="text-muted fs-8 text-uppercase fw-bold text-success">Total Units on Hand</span>
-              <h3 class="fw-bold text-success font-mono my-1" id="kpiMedUnits">0</h3>
-              <small class="text-muted fs-8">Tablets, Vials, and IVs</small>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Units on Hand</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight text-emerald-600" id="kpiMedUnits">0</h4>
+                <p class="text-xs text-slate-500 mt-1">Active inventory count</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-emerald-50 text-emerald-600 border-emerald-100">
+                <i data-lucide="check-circle-2" class="h-5 w-5"></i>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Medicine Table -->
-        <div class="card">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle fs-7 mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>Medicine Name & Generic Formula</th>
-                  <th>Batch Number</th>
-                  <th>Units In Stock</th>
-                  <th>Unit Rate</th>
-                  <th>Expiry Date</th>
-                  <th>Status</th>
-                  <th class="text-end">Actions</th>
+        <!-- Table Card -->
+        <div class="bg-white rounded-xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-100 bg-slate-50/75 text-slate-500 font-semibold uppercase tracking-wider">
+                  <th class="py-3 px-4">Medicine Name & Formulation</th>
+                  <th class="py-3 px-4">Batch Code</th>
+                  <th class="py-3 px-4">Units In Stock</th>
+                  <th class="py-3 px-4">Unit Rate</th>
+                  <th class="py-3 px-4">Expiry Date</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody id="pharmacyTableBody">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="pharmacyTbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
-
       </main>
     </div>
   </div>
 
-  <!-- Dispense Medicine Modal -->
-  <div class="modal fade" id="dispenseModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold" id="dispenseTitle">Dispense Medicine</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <form onsubmit="handleDispenseSubmit(event)">
-          <div class="modal-body fs-7">
-            <div class="p-3 bg-light rounded-3 mb-3">
-              <div class="d-flex justify-content-between mb-1">
-                <span class="text-muted">Available Stock:</span>
-                <strong class="font-mono text-dark" id="dispenseAvailStock">0 units</strong>
-              </div>
-              <div class="d-flex justify-content-between">
-                <span class="text-muted">Unit Retail Price:</span>
-                <strong class="font-mono text-dark" id="dispensePrice">₹0</strong>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label fw-bold">Quantity to Dispense <span class="text-danger">*</span></label>
-              <input type="number" class="form-control fs-7 font-mono fw-bold" id="dispenseQty" min="1" value="10" required>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">Patient Name / Ward Prescription</label>
-              <input type="text" class="form-control fs-7" id="dispensePatient" placeholder="e.g. Rohit Deshmukh (ICU-A-01)">
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm fw-bold">Dispense & Deduct Stock</button>
-          </div>
-        </form>
+  <!-- Dispense Modal -->
+  <div id="dispenseModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b">
+        <h3 class="font-bold text-slate-900 text-base">Dispense Prescription Medicine</h3>
+        <button onclick="document.getElementById('dispenseModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
       </div>
+      <form onsubmit="handleDispense(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Select Formulation</label>
+          <select id="dispenseMedSelect" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white" required></select>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Units to Dispense</label>
+          <input type="number" id="dispenseQty" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono font-bold" min="1" value="10" required />
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t">
+          <button type="button" onclick="document.getElementById('dispenseModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-navy-900 text-white font-bold">Dispense & Deduct</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <!-- Add Medicine Modal -->
-  <div class="modal fade" id="addMedModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold"><i class="bi bi-capsule text-primary me-2"></i>Add Medicine Batch</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <form onsubmit="handleAddMedicine(event)">
-          <div class="modal-body fs-7">
-            <div class="mb-3">
-              <label class="form-label fw-bold">Medicine Name & Dosage <span class="text-danger">*</span></label>
-              <input type="text" class="form-control fs-7" id="newMedName" placeholder="e.g. Ciprofloxacin 500mg" required>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="form-label fw-bold">Batch Code <span class="text-danger">*</span></label>
-                <input type="text" class="form-control fs-7 font-mono" id="newMedBatch" placeholder="BATCH-2026-X1" required>
-              </div>
-              <div class="col-6">
-                <label class="form-label fw-bold">Unit Price (₹) <span class="text-danger">*</span></label>
-                <input type="number" step="0.5" class="form-control fs-7" id="newMedPrice" value="15" required>
-              </div>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="form-label fw-bold">Initial Units <span class="text-danger">*</span></label>
-                <input type="number" class="form-control fs-7" id="newMedStock" value="500" required>
-              </div>
-              <div class="col-6">
-                <label class="form-label fw-bold">Expiry Date <span class="text-danger">*</span></label>
-                <input type="date" class="form-control fs-7" id="newMedExpiry" value="2027-12-31" required>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm fw-bold">Save Medicine to Inventory</button>
-          </div>
-        </form>
+  <div id="addMedModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b">
+        <h3 class="font-bold text-slate-900 text-base">Add Medicine Batch</h3>
+        <button onclick="document.getElementById('addMedModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
       </div>
+      <form onsubmit="handleAddMed(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Medicine Name & Strength</label>
+          <input type="text" id="newMedName" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="e.g. Ciprofloxacin 500mg" required />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Batch Code</label>
+            <input type="text" id="newMedBatch" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono" placeholder="BATCH-2026-X1" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Unit Price (₹)</label>
+            <input type="number" id="newMedPrice" class="w-full px-3 py-2 rounded-lg border border-slate-200" value="12" step="0.5" required />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Initial Stock</label>
+            <input type="number" id="newMedStock" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono" value="500" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Expiry Date</label>
+            <input type="date" id="newMedExpiry" class="w-full px-3 py-2 rounded-lg border border-slate-200" value="2027-12-31" required />
+          </div>
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t">
+          <button type="button" onclick="document.getElementById('addMedModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-navy-900 text-white font-bold">Add to Stock</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- Bootstrap 5 Bundle JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- Core HMS Script -->
   <script src="assets/js/hms-core.js"></script>
-
   <script>
-    let activeDispenseId = null;
-
     function renderPharmacy() {
       const pharmacy = HMS.getPharmacy();
 
@@ -204,61 +205,50 @@
       document.getElementById("kpiMedExp").textContent = pharmacy.filter(m => m.status === "EXPIRING_SOON").length;
       document.getElementById("kpiMedUnits").textContent = pharmacy.reduce((acc, m) => acc + (m.stock || 0), 0);
 
-      const tbody = document.getElementById("pharmacyTableBody");
-      tbody.innerHTML = pharmacy.map(m => {
-        let statusBadge = `<span class="badge bg-success-subtle text-success border fw-bold">IN STOCK</span>`;
-        if (m.stock === 0) {
-          statusBadge = `<span class="badge bg-danger-subtle text-danger border fw-bold">OUT OF STOCK</span>`;
-        } else if (m.status === "EXPIRING_SOON") {
-          statusBadge = `<span class="badge bg-danger text-white fw-bold">EXPIRING SOON</span>`;
-        } else if (m.stock <= m.minStock) {
-          statusBadge = `<span class="badge bg-warning-subtle text-warning border fw-bold">LOW STOCK</span>`;
-        }
+      const tbody = document.getElementById("pharmacyTbody");
+      tbody.innerHTML = pharmacy.map(m => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="py-3 px-4 font-bold text-slate-900">${m.name}</td>
+          <td class="py-3 px-4 font-mono text-slate-500 text-[11px]">${m.batch}</td>
+          <td class="py-3 px-4 font-mono font-bold ${m.stock <= m.minStock ? 'text-rose-600' : 'text-slate-900'}">${m.stock} units</td>
+          <td class="py-3 px-4 font-mono text-slate-700">${HMS.formatCurrency(m.unitPrice)}</td>
+          <td class="py-3 px-4 text-slate-500 text-[11px]">${m.expiry}</td>
+          <td class="py-3 px-4">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+              m.stock <= m.minStock ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+              m.status === 'EXPIRING_SOON' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+              'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            }">${m.stock <= m.minStock ? 'LOW STOCK' : m.status}</span>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="openDispenseFor('${m.id}')" class="text-xs font-semibold text-blue-600 hover:underline">Dispense &rarr;</button>
+          </td>
+        </tr>
+      `).join("");
 
-        return `
-          <tr>
-            <td class="fw-semibold text-dark">${m.name}</td>
-            <td class="font-mono text-secondary fs-8">${m.batch}</td>
-            <td class="font-mono fw-bold ${m.stock <= m.minStock ? 'text-danger' : 'text-dark'}">${m.stock} units</td>
-            <td class="font-mono text-dark">${HMS.formatCurrency(m.unitPrice)}</td>
-            <td class="text-muted fs-8">${m.expiry}</td>
-            <td>${statusBadge}</td>
-            <td class="text-end">
-              <button class="btn btn-xs btn-outline-primary py-1 px-2.5 fs-8 fw-semibold" onclick="openDispenseModal('${m.id}')" ${m.stock === 0 ? 'disabled' : ''}>
-                <i class="bi bi-box-arrow-right me-1"></i> Dispense
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join("");
+      document.getElementById("dispenseMedSelect").innerHTML = pharmacy.map(m => `
+        <option value="${m.id}">${m.name} (Stock: ${m.stock})</option>
+      `).join("");
+
+      if (window.lucide) window.lucide.createIcons();
     }
 
-    function openDispenseModal(medId) {
-      activeDispenseId = medId;
-      const med = HMS.getPharmacy().find(m => m.id === medId);
-      if (!med) return;
-
-      document.getElementById("dispenseTitle").textContent = `Dispense: ${med.name}`;
-      document.getElementById("dispenseAvailStock").textContent = `${med.stock} units`;
-      document.getElementById("dispensePrice").textContent = HMS.formatCurrency(med.unitPrice);
-      document.getElementById("dispenseQty").max = med.stock;
-
-      const modal = new bootstrap.Modal(document.getElementById("dispenseModal"));
-      modal.show();
+    function openDispenseFor(id) {
+      document.getElementById("dispenseModal").classList.remove("hidden");
+      document.getElementById("dispenseMedSelect").value = id;
     }
 
-    function handleDispenseSubmit(e) {
+    function handleDispense(e) {
       e.preventDefault();
+      const medId = document.getElementById("dispenseMedSelect").value;
       const qty = Number(document.getElementById("dispenseQty").value);
-      if (!activeDispenseId || qty <= 0) return;
-
-      HMS.dispenseMedicine(activeDispenseId, qty);
-      bootstrap.Modal.getInstance(document.getElementById("dispenseModal")).hide();
+      HMS.dispenseMedicine(medId, qty);
+      document.getElementById("dispenseModal").classList.add("hidden");
       renderPharmacy();
-      HMS.toast(`Successfully dispensed ${qty} units! Stock updated.`);
+      HMS.toast(`Dispensed ${qty} units. Stock decremented!`);
     }
 
-    function handleAddMedicine(e) {
+    function handleAddMed(e) {
       e.preventDefault();
       const name = document.getElementById("newMedName").value;
       const batch = document.getElementById("newMedBatch").value;
@@ -280,17 +270,14 @@
       });
       HMS.saveData(data);
 
-      bootstrap.Modal.getInstance(document.getElementById("addMedModal")).hide();
+      document.getElementById("addMedModal").classList.add("hidden");
       renderPharmacy();
-      HMS.toast(`Batch ${batch} of ${name} added to pharmacy!`);
+      HMS.toast(`Added ${name} to formulary!`);
       e.target.reset();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       renderPharmacy();
-      const mobBody = document.getElementById("mobileSidebarBody");
-      const dskSidebar = document.getElementById("hmsSidebar");
-      if (mobBody && dskSidebar) mobBody.innerHTML = dskSidebar.innerHTML;
     });
   </script>
 </body>

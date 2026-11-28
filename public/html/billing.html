@@ -3,398 +3,317 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Billing & Razorpay Payments - Smart HMS</title>
-  <!-- Bootstrap 5 CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Custom HMS Stylesheet -->
+  <title>Billing & Invoices - Smart HMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 700: '#2d445c', 800: '#1b334d', 900: '#0f2336' },
+            teal: { 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' },
+            primary: { DEFAULT: '#0f2b48' }
+          },
+          boxShadow: {
+            card: "0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)",
+            "card-hover": "0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)",
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="assets/css/hms-style.css">
 </head>
-<body>
+<body class="bg-slate-50 font-sans antialiased text-slate-900">
 
-  <div class="app-layout">
-    <!-- Desktop Sidebar -->
-    <aside class="app-sidebar d-none d-lg-flex" id="hmsSidebar"></aside>
+  <div class="flex min-h-screen">
+    <aside id="hmsSidebar"></aside>
 
-    <!-- Mobile Offcanvas Sidebar -->
-    <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarOffcanvas">
-      <div class="offcanvas-header border-bottom">
-        <h5 class="offcanvas-title fw-bold">Smart HMS</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-      </div>
-      <div class="offcanvas-body p-0 d-flex flex-column" id="mobileSidebarBody"></div>
-    </div>
+    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <header id="hmsHeader"></header>
 
-    <!-- Main Content Area -->
-    <div class="app-content">
-      <!-- Sticky Top Header -->
-      <header class="app-header" id="hmsHeader"></header>
-
-      <!-- Main Billing Content -->
-      <main class="p-4 p-lg-5">
-        <div class="d-flex flex-column flex-md-row md-align-items-center justify-content-between gap-3 mb-4">
+      <main class="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <!-- Title & Buttons -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 class="fw-bold text-dark mb-1">Billing Ledger & Revenue Cycle Management</h3>
-            <p class="text-muted fs-7 mb-0">
-              Inpatient itemized invoices, cashier receipts, and Zero-KYC Razorpay Online Gateway checkout.
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Billing & Revenue Cycle Management</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Itemized inpatient/OPD invoices, cashier payment receipt collection, and revenue reconciliation.
             </p>
           </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-primary btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#createInvoiceModal">
-              <i class="bi bi-plus-circle me-1"></i> Create Invoice
+
+          <div class="flex items-center gap-2">
+            <button onclick="document.getElementById('createInvModal').classList.remove('hidden')" class="inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold text-xs transition-colors shadow-sm bg-navy-900 hover:bg-navy-800 text-white h-9 px-3">
+              <i data-lucide="plus" class="h-4 w-4"></i> Create Invoice
             </button>
           </div>
         </div>
 
-        <!-- Financial KPI Cards -->
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-xl-3">
-            <div class="card stat-card p-3 h-100">
-              <span class="text-muted fs-8 text-uppercase fw-bold">Total Gross Billed</span>
-              <h3 class="fw-bold text-dark font-mono my-1" id="kpiBilled">₹0</h3>
-              <small class="text-muted fs-8">Cumulative charges</small>
+        <!-- 4 Financial KPIs (Identical to Next.js) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Billed</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiBilled">₹0</h4>
+                <p class="text-xs text-slate-500 mt-1">Gross charges</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-blue-50 text-blue-600 border-blue-100">
+                <i data-lucide="receipt" class="h-5 w-5"></i>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-xl-3">
-            <div class="card stat-card p-3 h-100">
-              <span class="text-muted fs-8 text-uppercase fw-bold text-success">Realized Collections</span>
-              <h3 class="fw-bold text-success font-mono my-1" id="kpiCollected">₹0</h3>
-              <small class="text-muted fs-8">Settled revenue</small>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Collected Revenue</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight text-emerald-600" id="kpiCollected">₹0</h4>
+                <p class="text-xs text-slate-500 mt-1">Realized cash flow</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-emerald-50 text-emerald-600 border-emerald-100">
+                <i data-lucide="dollar-sign" class="h-5 w-5"></i>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-xl-3">
-            <div class="card stat-card p-3 h-100">
-              <span class="text-muted fs-8 text-uppercase fw-bold text-danger">Outstanding Balance</span>
-              <h3 class="fw-bold text-danger font-mono my-1" id="kpiPending">₹0</h3>
-              <small class="text-muted fs-8">Pending cashier settlement</small>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Outstanding Receivables</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight text-amber-600" id="kpiPending">₹0</h4>
+                <p class="text-xs text-slate-500 mt-1">Pending settlement</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-amber-50 text-amber-600 border-amber-100">
+                <i data-lucide="credit-card" class="h-5 w-5"></i>
+              </div>
             </div>
           </div>
-          <div class="col-6 col-xl-3">
-            <div class="card stat-card p-3 h-100">
-              <span class="text-muted fs-8 text-uppercase fw-bold">Invoices Logged</span>
-              <h3 class="fw-bold text-dark font-mono my-1" id="kpiCount">0</h3>
-              <small class="text-muted fs-8">Total billing statements</small>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Invoices Logged</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="kpiCount">0</h4>
+                <p class="text-xs text-slate-500 mt-1">Total billing statements</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-purple-50 text-purple-600 border-purple-100">
+                <i data-lucide="receipt" class="h-5 w-5"></i>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Invoices Ledger Card -->
-        <div class="card">
-          <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <div class="btn-group btn-group-sm" role="group">
-              <button type="button" class="btn btn-outline-secondary active invoice-filter" data-status="ALL">All Invoices</button>
-              <button type="button" class="btn btn-outline-secondary invoice-filter" data-status="PENDING">Pending</button>
-              <button type="button" class="btn btn-outline-secondary invoice-filter" data-status="PARTIALLY_PAID">Partial</button>
-              <button type="button" class="btn btn-outline-secondary invoice-filter" data-status="PAID">Settled</button>
-            </div>
-            <span class="text-muted fs-8">
-              <i class="bi bi-shield-check text-success me-1"></i> Razorpay Zero-KYC Simulator Enabled
+        <!-- Filter Bar -->
+        <div class="bg-white rounded-xl border border-slate-200/80 shadow-card p-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 mr-2 flex items-center gap-1">
+              <i data-lucide="filter" class="h-3.5 w-3.5"></i> Invoice Status:
             </span>
+            <div class="flex flex-wrap gap-1.5" id="invFilterPills">
+              <button onclick="setInvFilter('ALL')" class="inv-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-navy-900 text-white shadow-xs" data-status="ALL">All Statements</button>
+              <button onclick="setInvFilter('PENDING')" class="inv-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-status="PENDING">Pending Payment</button>
+              <button onclick="setInvFilter('PARTIALLY_PAID')" class="inv-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-status="PARTIALLY_PAID">Partially Settled</button>
+              <button onclick="setInvFilter('PAID')" class="inv-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200" data-status="PAID">Fully Settled</button>
+            </div>
           </div>
+        </div>
 
-          <div class="table-responsive">
-            <table class="table table-hover align-middle fs-7 mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th>Invoice #</th>
-                  <th>Patient Profile</th>
-                  <th>Date Issued</th>
-                  <th>Line Items</th>
-                  <th>Total Amount</th>
-                  <th>Collected / Balance</th>
-                  <th>Status</th>
-                  <th class="text-end">Actions</th>
+        <!-- Invoices Table Card -->
+        <div class="bg-white rounded-xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-100 bg-slate-50/75 text-slate-500 font-semibold uppercase tracking-wider">
+                  <th class="py-3 px-4">Invoice #</th>
+                  <th class="py-3 px-4">Patient Profile</th>
+                  <th class="py-3 px-4">Date Issued</th>
+                  <th class="py-3 px-4">Line Items</th>
+                  <th class="py-3 px-4">Total Amount</th>
+                  <th class="py-3 px-4">Paid / Balance</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody id="invoicesTableBody">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="invoicesTbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
         </div>
-
       </main>
     </div>
   </div>
 
-  <!-- Zero-KYC Interactive Razorpay Checkout Modal -->
-  <div class="modal fade" id="razorpayModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content overflow-hidden border-0 shadow-lg">
-        <!-- Razorpay Dark Header -->
-        <div class="p-4 text-white d-flex align-items-center justify-content-between" style="background-color: #0c2340;">
-          <div class="d-flex align-items-center gap-3">
-            <div class="p-2.5 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-25">
-              <i class="bi bi-credit-card fs-4 text-info"></i>
-            </div>
-            <div>
-              <div class="d-flex align-items-center gap-2">
-                <h6 class="mb-0 fw-bold tracking-wide">Razorpay</h6>
-                <span class="badge bg-info bg-opacity-25 text-info fs-8 fw-semibold">Sandbox Mode</span>
-              </div>
-              <small class="text-white-50 fs-8" id="rzpInvoiceRef">Invoice #INV-2026-0000</small>
-            </div>
+  <!-- Zero-KYC Razorpay Simulator Modal -->
+  <div id="rzpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col">
+      <!-- Razorpay Header -->
+      <div class="bg-[#0c2340] text-white p-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center">
+            <i data-lucide="credit-card" class="h-5 w-5 text-blue-400"></i>
           </div>
-          <div class="text-end">
-            <span class="text-white-50 fs-8 text-uppercase fw-semibold d-block">Amount Due</span>
-            <span class="font-mono fs-5 fw-bold text-white" id="rzpAmountDue">₹0</span>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-sm tracking-wide text-white">Razorpay</span>
+              <span class="text-[10px] bg-blue-500/30 text-blue-300 font-semibold px-1.5 py-0.5 rounded">Sandbox Mode</span>
+            </div>
+            <p class="text-xs text-slate-300" id="rzpHeaderInvoice">Invoice #INV-2026-0000</p>
           </div>
         </div>
-
-        <!-- Payment Mode Tabs -->
-        <ul class="nav nav-tabs nav-fill bg-light fs-7 fw-semibold border-bottom" id="rzpTabs">
-          <li class="nav-item">
-            <a class="nav-link active text-dark py-2.5" data-bs-toggle="tab" href="#rzpUpiTab">
-              <i class="bi bi-qr-code-scan me-1 text-primary"></i> UPI / QR Code
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-dark py-2.5" data-bs-toggle="tab" href="#rzpCardTab">
-              <i class="bi bi-credit-card-2-front me-1 text-primary"></i> Debit / Card
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link text-dark py-2.5" data-bs-toggle="tab" href="#rzpBankTab">
-              <i class="bi bi-bank me-1 text-primary"></i> Net Banking
-            </a>
-          </li>
-        </ul>
-
-        <!-- Modal Body Content -->
-        <div class="modal-body p-4" id="rzpModalBody">
-          <!-- Processing Spinner State (Hidden by default) -->
-          <div id="rzpSpinner" class="d-none text-center py-5">
-            <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
-            <h6 class="fw-bold text-dark mb-1">Authorizing with Bank Gateway...</h6>
-            <p class="text-muted fs-8 mb-0">Simulating bank clearance & ledger confirmation</p>
-          </div>
-
-          <!-- Success Animation State (Hidden by default) -->
-          <div id="rzpSuccess" class="d-none text-center py-4">
-            <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-inline-flex mb-3">
-              <i class="bi bi-check-circle-fill fs-1"></i>
-            </div>
-            <h5 class="fw-bold text-dark mb-1">Payment Successful!</h5>
-            <p class="text-muted fs-8 mb-2 font-mono" id="rzpTxnId">Ref: pay_sim_xxxx</p>
-            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 fw-bold">
-              Invoice Settled & Receipt Generated
-            </span>
-          </div>
-
-          <!-- Interactive Tab Contents -->
-          <div class="tab-content" id="rzpTabContents">
-            <!-- UPI Tab -->
-            <div class="tab-pane fade show active text-center" id="rzpUpiTab">
-              <div class="p-3 bg-light rounded-4 border d-inline-block shadow-xs mb-3">
-                <!-- SVG QR Code -->
-                <svg width="140" height="140" viewBox="0 0 100 100" fill="none" class="mx-auto d-block">
-                  <rect width="100" height="100" fill="white"/>
-                  <rect x="10" y="10" width="30" height="30" fill="#0f172a"/>
-                  <rect x="15" y="15" width="20" height="20" fill="white"/>
-                  <rect x="20" y="20" width="10" height="10" fill="#0f172a"/>
-                  <rect x="60" y="10" width="30" height="30" fill="#0f172a"/>
-                  <rect x="65" y="15" width="20" height="20" fill="white"/>
-                  <rect x="70" y="20" width="10" height="10" fill="#0f172a"/>
-                  <rect x="10" y="60" width="30" height="30" fill="#0f172a"/>
-                  <rect x="15" y="65" width="20" height="20" fill="white"/>
-                  <rect x="20" y="70" width="10" height="10" fill="#0f172a"/>
-                  <circle cx="50" cy="50" r="8" fill="#0284c7"/>
-                </svg>
-                <div class="fs-8 fw-bold text-dark mt-2">Scan & Pay with Any UPI App</div>
-                <div class="d-flex justify-content-center gap-2 fs-8 text-muted mt-1">
-                  <span>Google Pay</span> • <span>PhonePe</span> • <span>Paytm</span>
-                </div>
-              </div>
-
-              <div class="d-grid">
-                <button type="button" class="btn btn-dark fw-bold py-2.5 fs-7" onclick="executeRazorpayPayment('UPI_QR')">
-                  <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Simulate UPI Instant Payment
-                </button>
-              </div>
-            </div>
-
-            <!-- Card Tab -->
-            <div class="tab-pane fade" id="rzpCardTab">
-              <div class="p-3 rounded-3 text-white mb-3 shadow-sm" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);">
-                <div class="d-flex justify-content-between text-white-50 fs-8 mb-3">
-                  <span>Test Hospital Card</span>
-                  <strong class="text-white">VISA</strong>
-                </div>
-                <div class="font-mono fs-5 tracking-wider text-center py-2">
-                  4111 •••• •••• 1111
-                </div>
-                <div class="d-flex justify-content-between text-white-50 fs-8">
-                  <span id="rzpCardHolder">Patient</span>
-                  <span>EXP: 12/28</span>
-                </div>
-              </div>
-
-              <div class="d-grid">
-                <button type="button" class="btn btn-dark fw-bold py-2.5 fs-7" onclick="executeRazorpayPayment('TEST_CARD')">
-                  <i class="bi bi-credit-card-fill me-1"></i> Pay via Test VISA Card
-                </button>
-              </div>
-            </div>
-
-            <!-- Bank Tab -->
-            <div class="tab-pane fade" id="rzpBankTab">
-              <div class="row g-2 mb-3 fs-7">
-                <div class="col-6">
-                  <button type="button" class="btn btn-outline-secondary w-100 text-start p-2.5" onclick="executeRazorpayPayment('NETBANK_SBI')">
-                    <i class="bi bi-bank text-primary me-2"></i> State Bank of India
-                  </button>
-                </div>
-                <div class="col-6">
-                  <button type="button" class="btn btn-outline-secondary w-100 text-start p-2.5" onclick="executeRazorpayPayment('NETBANK_HDFC')">
-                    <i class="bi bi-bank text-primary me-2"></i> HDFC Bank
-                  </button>
-                </div>
-                <div class="col-6">
-                  <button type="button" class="btn btn-outline-secondary w-100 text-start p-2.5" onclick="executeRazorpayPayment('NETBANK_ICICI')">
-                    <i class="bi bi-bank text-primary me-2"></i> ICICI Bank
-                  </button>
-                </div>
-                <div class="col-6">
-                  <button type="button" class="btn btn-outline-secondary w-100 text-start p-2.5" onclick="executeRazorpayPayment('NETBANK_AXIS')">
-                    <i class="bi bi-bank text-primary me-2"></i> Axis Bank
-                  </button>
-                </div>
-              </div>
-              <small class="text-muted fs-8 d-block text-center">Click any bank above to simulate instant IMPS/NEFT settlement</small>
-            </div>
-          </div>
-        </div>
-
-        <!-- Footer -->
-        <div class="modal-footer bg-light p-3 d-flex justify-content-between">
-          <span class="fs-8 text-muted">
-            <i class="bi bi-lock-fill text-success me-1"></i> 256-Bit SSL Encrypted Sandbox
-          </span>
-          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <div class="text-right">
+          <span class="text-[10px] text-slate-400 block uppercase tracking-wider font-semibold">Amount to Pay</span>
+          <span class="font-mono text-xl font-bold text-white" id="rzpHeaderAmount">₹0</span>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Printable Invoice Receipt Modal -->
-  <div class="modal fade" id="receiptModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-        <div class="modal-header border-0 pb-0">
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <!-- Navigation Tabs -->
+      <div class="flex border-b border-slate-100 bg-slate-50/75 p-2 gap-1 text-xs font-semibold">
+        <button onclick="setRzpTab('UPI')" id="rzpTabBtnUPI" class="flex-1 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all bg-white text-blue-700 shadow-xs border border-slate-200/80">
+          <i data-lucide="smartphone" class="h-3.5 w-3.5"></i> UPI / QR Code
+        </button>
+        <button onclick="setRzpTab('CARD')" id="rzpTabBtnCARD" class="flex-1 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="credit-card" class="h-3.5 w-3.5"></i> Card
+        </button>
+        <button onclick="setRzpTab('NETBANK')" id="rzpTabBtnNETBANK" class="flex-1 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900">
+          <i data-lucide="building-2" class="h-3.5 w-3.5"></i> Net Banking
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6">
+        <div id="rzpSpinner" class="hidden text-center py-10 space-y-3">
+          <div class="h-10 w-10 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p class="text-xs font-semibold text-slate-700">Authorizing via Bank Gateway...</p>
         </div>
-        <div class="modal-body p-4" id="printableReceipt">
-          <div class="text-center pb-3 border-bottom mb-4">
-            <h4 class="fw-bold text-dark mb-0" id="receiptHospitalName">Apex International Hospital</h4>
-            <p class="text-muted fs-8 mb-1" id="receiptHospitalAddr">Plot 42, Health City, New Delhi</p>
-            <span class="badge bg-primary-subtle text-primary border fw-bold">OFFICIAL PATIENT TAX INVOICE & RECEIPT</span>
-          </div>
 
-          <div class="row g-3 mb-4 fs-7">
-            <div class="col-6">
-              <span class="text-muted d-block">Billed To:</span>
-              <strong class="text-dark fs-6" id="receiptPatient">Rohit Deshmukh</strong>
-              <div class="text-muted fs-8" id="receiptPhone">+91 98201 12345</div>
+        <div id="rzpSuccess" class="hidden text-center py-6 space-y-3">
+          <div class="h-14 w-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+            <i data-lucide="check-circle-2" class="h-8 w-8"></i>
+          </div>
+          <h4 class="text-base font-bold text-slate-900">Payment Completed!</h4>
+          <p class="text-xs text-slate-500 font-mono" id="rzpTxnCode">Ref: pay_sim_xxxx</p>
+        </div>
+
+        <div id="rzpPanels">
+          <!-- UPI -->
+          <div id="rzpPanelUPI" class="space-y-4 text-center">
+            <div class="inline-block p-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 shadow-xs">
+              <svg width="120" height="120" viewBox="0 0 100 100" fill="none" class="mx-auto">
+                <rect width="100" height="100" fill="white"/>
+                <rect x="10" y="10" width="30" height="30" fill="#0f172a"/>
+                <rect x="15" y="15" width="20" height="20" fill="white"/>
+                <rect x="20" y="20" width="10" height="10" fill="#0f172a"/>
+                <rect x="60" y="10" width="30" height="30" fill="#0f172a"/>
+                <rect x="65" y="15" width="20" height="20" fill="white"/>
+                <rect x="70" y="20" width="10" height="10" fill="#0f172a"/>
+                <rect x="10" y="60" width="30" height="30" fill="#0f172a"/>
+                <rect x="15" y="65" width="20" height="20" fill="white"/>
+                <rect x="20" y="70" width="10" height="10" fill="#0f172a"/>
+                <circle cx="50" cy="50" r="8" fill="#0284c7"/>
+              </svg>
+              <p class="text-[11px] font-semibold text-slate-600 mt-2">Scan with Google Pay, PhonePe, Paytm</p>
             </div>
-            <div class="col-6 text-end">
-              <div class="font-mono fw-bold" id="receiptNumber">INV-2026-0812</div>
-              <div class="text-muted fs-8" id="receiptDate">Date: 2026-11-28</div>
-              <div id="receiptStatusBadge"></div>
+            <button onclick="executeRzp('UPI_QR')" class="w-full bg-[#0c2340] hover:bg-[#133560] text-white py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="h-4 w-4 text-amber-400"></i> Simulate Instant UPI Payment
+            </button>
+          </div>
+
+          <!-- Card -->
+          <div id="rzpPanelCARD" class="hidden space-y-4">
+            <div class="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-blue-950 text-white shadow-md space-y-4">
+              <div class="flex justify-between items-center text-xs opacity-75">
+                <span>Test Hospital Card</span>
+                <span class="font-bold tracking-wider">VISA</span>
+              </div>
+              <div class="font-mono text-lg tracking-widest text-center py-1">
+                4111 •••• •••• 1111
+              </div>
+              <div class="flex justify-between text-[11px] opacity-75">
+                <span id="rzpCardPatient">Patient</span>
+                <span>EXP: 12/28</span>
+              </div>
+            </div>
+            <button onclick="executeRzp('TEST_CARD')" class="w-full bg-[#0c2340] hover:bg-[#133560] text-white py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2">
+              <i data-lucide="credit-card" class="h-4 w-4"></i> Pay via Test VISA Card
+            </button>
+          </div>
+
+          <!-- Net Banking -->
+          <div id="rzpPanelNETBANK" class="hidden space-y-3">
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="executeRzp('NETBANK_SBI')" class="p-3 rounded-lg border border-slate-200 text-left hover:border-blue-500 hover:bg-blue-50/50 font-semibold text-slate-800">State Bank of India</button>
+              <button onclick="executeRzp('NETBANK_HDFC')" class="p-3 rounded-lg border border-slate-200 text-left hover:border-blue-500 hover:bg-blue-50/50 font-semibold text-slate-800">HDFC Bank</button>
+              <button onclick="executeRzp('NETBANK_ICICI')" class="p-3 rounded-lg border border-slate-200 text-left hover:border-blue-500 hover:bg-blue-50/50 font-semibold text-slate-800">ICICI Bank</button>
+              <button onclick="executeRzp('NETBANK_AXIS')" class="p-3 rounded-lg border border-slate-200 text-left hover:border-blue-500 hover:bg-blue-50/50 font-semibold text-slate-800">Axis Bank</button>
             </div>
           </div>
-
-          <table class="table table-bordered fs-7 mb-4">
-            <thead class="table-light">
-              <tr>
-                <th>Clinical Item / Hospital Service Description</th>
-                <th class="text-end" style="width: 140px;">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td id="receiptItems">Inpatient Bed Charges, Diagnostics & Pharmacy</td>
-                <td class="text-end font-mono fw-bold text-dark" id="receiptTotal">₹0</td>
-              </tr>
-              <tr class="table-light">
-                <td class="fw-bold text-end">Total Amount:</td>
-                <td class="text-end font-mono fw-bold" id="receiptFinalTotal">₹0</td>
-              </tr>
-              <tr class="table-light">
-                <td class="fw-bold text-end text-success">Total Amount Paid:</td>
-                <td class="text-end font-mono fw-bold text-success" id="receiptPaidTotal">₹0</td>
-              </tr>
-              <tr class="table-light">
-                <td class="fw-bold text-end text-danger">Balance Due:</td>
-                <td class="text-end font-mono fw-bold text-danger" id="receiptBalanceTotal">₹0</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="p-3 bg-light rounded-3 text-center fs-8 text-muted">
-            Thank you for choosing our hospital. Computer generated tax receipt issued under Indian Healthcare Regulatory Framework.
-          </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-dark btn-sm fw-bold" onclick="window.print()">
-            <i class="bi bi-printer me-1"></i> Print Invoice
-          </button>
-        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span class="flex items-center gap-1 text-slate-600 font-medium">
+          <i data-lucide="shield-check" class="h-4 w-4 text-emerald-600"></i> Zero-KYC Sandbox Active
+        </span>
+        <button onclick="document.getElementById('rzpModal').classList.add('hidden')" class="text-slate-500 hover:text-slate-800 font-semibold">Cancel</button>
       </div>
     </div>
   </div>
 
   <!-- Create Invoice Modal -->
-  <div class="modal fade" id="createInvoiceModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold"><i class="bi bi-receipt text-primary me-2"></i>Create New Patient Invoice</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <form onsubmit="handleCreateInvoice(event)">
-          <div class="modal-body fs-7">
-            <div class="mb-3">
-              <label class="form-label fw-bold">Patient Name <span class="text-danger">*</span></label>
-              <input type="text" class="form-control fs-7" id="newInvPatient" required placeholder="e.g. Suman Roy">
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">Contact Phone</label>
-              <input type="text" class="form-control fs-7" id="newInvPhone" placeholder="+91 98000 00000">
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">Itemized Services & Items <span class="text-danger">*</span></label>
-              <textarea class="form-control fs-7" id="newInvItems" rows="2" required placeholder="e.g. Deluxe Room (2 Days), Blood Test, Medicine"></textarea>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">Total Billable Amount (₹) <span class="text-danger">*</span></label>
-              <input type="number" class="form-control fs-7 font-mono fw-bold" id="newInvAmount" min="100" required placeholder="5000">
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm fw-bold">Generate Invoice</button>
-          </div>
-        </form>
+  <div id="createInvModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b">
+        <h3 class="font-bold text-slate-900 text-base">Create New Patient Invoice</h3>
+        <button onclick="document.getElementById('createInvModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
       </div>
+      <form onsubmit="handleCreateInvoice(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Patient Name</label>
+          <input type="text" id="newPat" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="e.g. Meera Krishnan" required />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Contact Phone</label>
+          <input type="text" id="newPhone" class="w-full px-3 py-2 rounded-lg border border-slate-200" placeholder="+91 98000 00000" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Services Description</label>
+          <textarea id="newItems" class="w-full px-3 py-2 rounded-lg border border-slate-200" rows="2" placeholder="ICU Bed charges, Diagnostics, Pharmacy" required></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Total Billable Amount (₹)</label>
+          <input type="number" id="newTotal" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono font-bold" min="100" value="5000" required />
+        </div>
+        <div class="pt-3 flex justify-end gap-2 border-t">
+          <button type="button" onclick="document.getElementById('createInvModal').classList.add('hidden')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-navy-900 text-white font-bold">Generate Invoice</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- Bootstrap 5 Bundle JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- Core HMS Script -->
   <script src="assets/js/hms-core.js"></script>
-
   <script>
     let activeFilter = "ALL";
-    let activeInvoiceId = null;
-    let activePayAmount = 0;
+    let activeInvId = null;
+    let activeBalance = 0;
+
+    function setInvFilter(status) {
+      activeFilter = status;
+      document.querySelectorAll(".inv-pill").forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = "inv-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-navy-900 text-white shadow-xs";
+        } else {
+          btn.className = "inv-pill px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200";
+        }
+      });
+      renderBilling();
+    }
 
     function renderBilling() {
       const invoices = HMS.getInvoices();
 
-      // KPIs
       const totalBilled = invoices.reduce((acc, i) => acc + (i.total || 0), 0);
       const totalCollected = invoices.reduce((acc, i) => acc + (i.paid || 0), 0);
       const totalPending = Math.max(0, totalBilled - totalCollected);
@@ -404,126 +323,113 @@
       document.getElementById("kpiPending").textContent = HMS.formatCurrency(totalPending);
       document.getElementById("kpiCount").textContent = invoices.length;
 
-      // Filter
-      const filtered = activeFilter === "ALL" ? invoices : invoices.filter(i => i.status === activeFilter);
+      let filtered = invoices;
+      if (activeFilter !== "ALL") {
+        filtered = filtered.filter(i => i.status === activeFilter);
+      }
 
-      const tbody = document.getElementById("invoicesTableBody");
+      const tbody = document.getElementById("invoicesTbody");
       tbody.innerHTML = filtered.map(i => {
         const balance = Math.max(0, i.total - i.paid);
         return `
-          <tr>
-            <td class="font-mono fw-bold text-dark">${i.invoiceNumber}</td>
-            <td>
-              <div class="fw-semibold text-dark">${i.patientName}</div>
-              <small class="text-muted fs-8">${i.patientPhone || 'N/A'}</small>
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3 px-4 font-mono font-bold text-slate-900">${i.invoiceNumber}</td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${i.patientName}</div>
+              <div class="text-[11px] text-slate-400">${i.patientPhone || 'N/A'}</div>
             </td>
-            <td class="text-muted fs-8">${i.date}</td>
-            <td class="text-truncate fs-8 text-secondary" style="max-width: 220px;">${i.items}</td>
-            <td class="font-mono fw-bold text-dark">${HMS.formatCurrency(i.total)}</td>
-            <td>
-              <span class="font-mono text-success fw-bold">${HMS.formatCurrency(i.paid)}</span>
-              ${balance > 0 ? `<div class="fs-8 font-mono text-danger fw-semibold">Bal: ${HMS.formatCurrency(balance)}</div>` : ''}
+            <td class="py-3 px-4 text-slate-500 text-[11px]">${i.date}</td>
+            <td class="py-3 px-4 text-slate-600 max-w-[200px] truncate">${i.items}</td>
+            <td class="py-3 px-4 font-mono font-bold text-slate-900">${HMS.formatCurrency(i.total)}</td>
+            <td class="py-3 px-4">
+              <span class="font-mono text-emerald-600 font-semibold">${HMS.formatCurrency(i.paid)}</span>
+              ${balance > 0 ? `<div class="font-mono text-rose-600 font-bold text-[11px]">Bal: ${HMS.formatCurrency(balance)}</div>` : ''}
             </td>
-            <td>
-              <span class="badge bg-${i.status === 'PAID' ? 'success' : i.status === 'PARTIALLY_PAID' ? 'warning' : 'danger'}-subtle text-${i.status === 'PAID' ? 'success' : i.status === 'PARTIALLY_PAID' ? 'warning' : 'danger'} border fw-bold px-2 py-1">${i.status}</span>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+                i.status === 'PAID' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                i.status === 'PARTIALLY_PAID' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                'bg-rose-50 text-rose-700 border border-rose-200'
+              }">${i.status}</span>
             </td>
-            <td class="text-end">
-              <div class="d-inline-flex gap-1.5">
-                <button class="btn btn-xs btn-outline-secondary py-1 px-2 fs-8 fw-semibold" onclick="viewReceipt('${i.id}')">
-                  <i class="bi bi-printer"></i>
+            <td class="py-3 px-4 text-right">
+              ${balance > 0 ? `
+                <button onclick="openRazorpayModal('${i.id}', ${balance})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold text-[11px] hover:bg-navy-800 shadow-xs">
+                  <i data-lucide="credit-card" class="h-3.5 w-3.5 text-teal-400"></i> Pay with Razorpay
                 </button>
-                ${balance > 0 ? `
-                  <button class="btn btn-xs btn-primary py-1 px-2.5 fs-8 fw-bold shadow-xs" onclick="openRazorpay('${i.id}', ${balance})">
-                    <i class="bi bi-credit-card me-1"></i> Pay with Razorpay
-                  </button>
-                ` : `
-                  <span class="badge bg-success-subtle text-success border py-1.5 px-2 fs-8 fw-bold">Settled</span>
-                `}
-              </div>
+              ` : `
+                <span class="text-xs font-semibold text-emerald-600">Settled</span>
+              `}
             </td>
           </tr>
         `;
       }).join("");
+
+      if (window.lucide) window.lucide.createIcons();
     }
 
-    function openRazorpay(invoiceId, balance) {
-      activeInvoiceId = invoiceId;
-      activePayAmount = balance;
-      const inv = HMS.getInvoices().find(i => i.id === invoiceId);
+    function openRazorpayModal(id, bal) {
+      activeInvId = id;
+      activeBalance = bal;
+      const inv = HMS.getInvoices().find(i => i.id === id);
       if (!inv) return;
 
-      document.getElementById("rzpInvoiceRef").textContent = `Invoice #${inv.invoiceNumber} • ${inv.patientName}`;
-      document.getElementById("rzpAmountDue").textContent = HMS.formatCurrency(balance);
-      document.getElementById("rzpCardHolder").textContent = inv.patientName;
+      document.getElementById("rzpHeaderInvoice").textContent = `Invoice #${inv.invoiceNumber} • ${inv.patientName}`;
+      document.getElementById("rzpHeaderAmount").textContent = HMS.formatCurrency(bal);
+      document.getElementById("rzpCardPatient").textContent = inv.patientName;
 
-      // Reset states
-      document.getElementById("rzpSpinner").classList.add("d-none");
-      document.getElementById("rzpSuccess").classList.add("d-none");
-      document.getElementById("rzpTabContents").classList.remove("d-none");
-      document.getElementById("rzpTabs").classList.remove("d-none");
+      document.getElementById("rzpSpinner").classList.add("hidden");
+      document.getElementById("rzpSuccess").classList.add("hidden");
+      document.getElementById("rzpPanels").classList.remove("hidden");
+      document.getElementById("rzpModal").classList.remove("hidden");
 
-      const modal = new bootstrap.Modal(document.getElementById("razorpayModal"));
-      modal.show();
+      if (window.lucide) window.lucide.createIcons();
     }
 
-    function executeRazorpayPayment(method) {
-      if (!activeInvoiceId) return;
+    function setRzpTab(tab) {
+      ["UPI", "CARD", "NETBANK"].forEach(t => {
+        const btn = document.getElementById("rzpTabBtn" + t);
+        const panel = document.getElementById("rzpPanel" + t);
+        if (t === tab) {
+          btn.className = "flex-1 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all bg-white text-blue-700 shadow-xs border border-slate-200/80";
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = "flex-1 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition-all text-slate-600 hover:text-slate-900";
+          panel.classList.add("hidden");
+        }
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
 
-      // Show spinner
-      document.getElementById("rzpTabContents").classList.add("d-none");
-      document.getElementById("rzpTabs").classList.add("d-none");
-      document.getElementById("rzpSpinner").classList.remove("d-none");
+    function executeRzp(method) {
+      document.getElementById("rzpPanels").classList.add("hidden");
+      document.getElementById("rzpSpinner").classList.remove("hidden");
 
       setTimeout(() => {
-        const txnRef = "pay_sim_" + Math.random().toString(36).substring(2, 10);
-        HMS.recordPayment(activeInvoiceId, activePayAmount, "RAZORPAY", txnRef);
+        const txn = "pay_sim_" + Math.random().toString(36).substring(2, 10);
+        HMS.recordPayment(activeInvId, activeBalance, "RAZORPAY", txn);
 
-        document.getElementById("rzpSpinner").classList.add("d-none");
-        document.getElementById("rzpSuccess").classList.remove("d-none");
-        document.getElementById("rzpTxnId").textContent = `Ref: ${txnRef} (${method})`;
+        document.getElementById("rzpSpinner").classList.add("hidden");
+        document.getElementById("rzpSuccess").classList.remove("hidden");
+        document.getElementById("rzpTxnCode").textContent = `Ref: ${txn} (${method})`;
 
         setTimeout(() => {
-          bootstrap.Modal.getInstance(document.getElementById("razorpayModal")).hide();
+          document.getElementById("rzpModal").classList.add("hidden");
           renderBilling();
-          HMS.toast(`Payment of ${HMS.formatCurrency(activePayAmount)} settled successfully via Razorpay!`);
+          HMS.toast(`Payment of ${HMS.formatCurrency(activeBalance)} settled via Razorpay!`);
         }, 1200);
       }, 1000);
     }
 
-    function viewReceipt(invoiceId) {
-      const inv = HMS.getInvoices().find(i => i.id === invoiceId);
-      const hosp = HMS.getCurrentHospital();
-      if (!inv) return;
-
-      document.getElementById("receiptHospitalName").textContent = hosp.name;
-      document.getElementById("receiptHospitalAddr").textContent = `${hosp.address}, ${hosp.city} • Ph: ${hosp.phone}`;
-      document.getElementById("receiptPatient").textContent = inv.patientName;
-      document.getElementById("receiptPhone").textContent = `Phone: ${inv.patientPhone || 'N/A'}`;
-      document.getElementById("receiptNumber").textContent = inv.invoiceNumber;
-      document.getElementById("receiptDate").textContent = `Issued: ${inv.date}`;
-      document.getElementById("receiptItems").textContent = inv.items;
-      document.getElementById("receiptTotal").textContent = HMS.formatCurrency(inv.total);
-      document.getElementById("receiptFinalTotal").textContent = HMS.formatCurrency(inv.total);
-      document.getElementById("receiptPaidTotal").textContent = HMS.formatCurrency(inv.paid);
-      document.getElementById("receiptBalanceTotal").textContent = HMS.formatCurrency(Math.max(0, inv.total - inv.paid));
-
-      document.getElementById("receiptStatusBadge").innerHTML = `
-        <span class="badge bg-${inv.status === 'PAID' ? 'success' : inv.status === 'PARTIALLY_PAID' ? 'warning' : 'danger'}-subtle text-${inv.status === 'PAID' ? 'success' : inv.status === 'PARTIALLY_PAID' ? 'warning' : 'danger'} border fw-bold">${inv.status}</span>
-      `;
-
-      const modal = new bootstrap.Modal(document.getElementById("receiptModal"));
-      modal.show();
-    }
-
     function handleCreateInvoice(e) {
       e.preventDefault();
-      const patient = document.getElementById("newInvPatient").value;
-      const phone = document.getElementById("newInvPhone").value;
-      const items = document.getElementById("newInvItems").value;
-      const total = Number(document.getElementById("newInvAmount").value);
+      const patient = document.getElementById("newPat").value;
+      const phone = document.getElementById("newPhone").value;
+      const items = document.getElementById("newItems").value;
+      const total = Number(document.getElementById("newTotal").value);
 
       const data = HMS.getData();
-      const newInv = {
+      data.invoices.unshift({
         id: "inv_" + Date.now(),
         hospitalId: data.activeHospitalId,
         invoiceNumber: "INV-2026-" + Math.floor(1000 + Math.random() * 9000),
@@ -534,32 +440,17 @@
         paid: 0,
         status: "PENDING",
         date: new Date().toISOString().split("T")[0]
-      };
-
-      data.invoices.unshift(newInv);
+      });
       HMS.saveData(data);
 
-      bootstrap.Modal.getInstance(document.getElementById("createInvoiceModal")).hide();
+      document.getElementById("createInvModal").classList.add("hidden");
       renderBilling();
-      HMS.toast(`Invoice ${newInv.invoiceNumber} created successfully!`);
+      HMS.toast("Invoice generated successfully!");
       e.target.reset();
     }
 
-    // Filter tab clicks
-    document.querySelectorAll(".invoice-filter").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".invoice-filter").forEach(b => b.classList.remove("active", "btn-dark"));
-        btn.classList.add("active");
-        activeFilter = btn.dataset.status;
-        renderBilling();
-      });
-    });
-
     document.addEventListener("DOMContentLoaded", () => {
       renderBilling();
-      const mobBody = document.getElementById("mobileSidebarBody");
-      const dskSidebar = document.getElementById("hmsSidebar");
-      if (mobBody && dskSidebar) mobBody.innerHTML = dskSidebar.innerHTML;
     });
   </script>
 </body>

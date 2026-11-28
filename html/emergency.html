@@ -3,227 +3,361 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emergency & Code Blue Triage - Smart HMS</title>
-  <!-- Bootstrap 5 CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <!-- Custom HMS Stylesheet -->
+  <title>Emergency & Trauma Command - Smart HMS</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind Config matching Next.js tailwind.config.ts -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              50: "#f4f6f8",
+              100: "#e8ecf1",
+              200: "#cad5e0",
+              300: "#9db3c7",
+              400: "#6b8ca9",
+              500: "#486d8e",
+              600: "#375573",
+              700: "#2d445c",
+              800: "#1b334d",
+              900: "#0f2336",
+              950: "#091420",
+            },
+            teal: {
+              50: "#f0fdfa",
+              100: "#ccfbf1",
+              200: "#99f6e4",
+              300: "#5eead4",
+              400: "#2dd4bf",
+              500: "#14b8a6",
+              600: "#0d9488",
+              700: "#0f766e",
+              800: "#115e59",
+              900: "#134e4a",
+            },
+            primary: {
+              DEFAULT: "#0f2b48",
+            }
+          },
+          boxShadow: {
+            card: "0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05)",
+            "card-hover": "0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)",
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Custom Styles -->
   <link rel="stylesheet" href="assets/css/hms-style.css">
 </head>
-<body>
+<body class="bg-slate-50 font-sans antialiased text-slate-900">
 
-  <div class="app-layout">
-    <!-- Desktop Sidebar -->
-    <aside class="app-sidebar d-none d-lg-flex" id="hmsSidebar"></aside>
+  <div class="flex min-h-screen">
+    <!-- Exact Sidebar -->
+    <aside id="hmsSidebar"></aside>
 
-    <!-- Mobile Offcanvas Sidebar -->
-    <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarOffcanvas">
-      <div class="offcanvas-header border-bottom">
-        <h5 class="offcanvas-title fw-bold">Smart HMS</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-      </div>
-      <div class="offcanvas-body p-0 d-flex flex-column" id="mobileSidebarBody"></div>
-    </div>
-
-    <!-- Main Content Area -->
-    <div class="app-content">
-      <!-- Sticky Top Header -->
-      <header class="app-header" id="hmsHeader"></header>
+    <!-- App Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+      <!-- Exact Header -->
+      <header id="hmsHeader"></header>
 
       <!-- Main Emergency Content -->
-      <main class="p-4 p-lg-5">
-        <div class="d-flex flex-column flex-md-row md-align-items-center justify-content-between gap-3 mb-4">
-          <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <h3 class="fw-bold text-dark mb-0">Emergency Triage & Code Blue Command Center</h3>
-              <span class="badge bg-danger pulse-badge fw-bold">LIVE TELEMETRY</span>
+      <main class="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
+        <!-- High Alert Banner -->
+        <div class="p-4 rounded-2xl bg-rose-600 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-alert" class="h-6 w-6 text-white"></i>
             </div>
-            <p class="text-muted fs-7 mb-0">
-              Immediate life-support triage queue, trauma intake, critical crash cart allocation, and crash broadcasts.
-            </p>
+            <div>
+              <h2 class="text-lg font-bold tracking-tight">Level-1 Trauma & Emergency Command</h2>
+              <p class="text-xs text-rose-100">
+                24/7 Resuscitation suite, on-call trauma physician dispatch, and rapid bed intake.
+              </p>
+            </div>
           </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-danger btn-sm fw-bold pulse-badge shadow-sm" onclick="triggerCodeBlueBroadcast()">
-              <i class="bi bi-broadcast me-1"></i> BROADCAST CODE BLUE
-            </button>
-            <button class="btn btn-dark btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#newEmergencyModal">
-              <i class="bi bi-plus-circle me-1"></i> Log Triage Case
-            </button>
+
+          <button
+            onclick="openIntakeModal()"
+            class="bg-white text-rose-700 hover:bg-rose-50 border-none font-bold text-xs py-2 px-3 rounded-xl shadow-sm shrink-0 flex items-center gap-1.5 transition-colors"
+          >
+            <i data-lucide="plus" class="h-4 w-4"></i> Rapid Emergency Intake
+          </button>
+        </div>
+
+        <!-- KPI Cards Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Active Emergency Cases</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="emActiveCount">3</h4>
+                <p class="text-xs text-slate-500 mt-1">Under clinical care</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-rose-50 text-rose-600 border-rose-100">
+                <i data-lucide="heart-pulse" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Available Trauma Beds</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="emAvailBeds">4</h4>
+                <p class="text-xs text-slate-500 mt-1">Immediate intake ready</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-emerald-50 text-emerald-600 border-emerald-100">
+                <i data-lucide="bed-double" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">On-Call Trauma Doctors</p>
+                <h4 class="text-2xl font-bold text-slate-900 mt-1 tracking-tight" id="emDocsCount">2</h4>
+                <p class="text-xs text-slate-500 mt-1">Emergency response team</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-blue-50 text-blue-600 border-blue-100">
+                <i data-lucide="users" class="h-5 w-5"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all duration-200">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Triage Protocol</p>
+                <h4 class="text-lg font-bold text-slate-900 mt-2 tracking-tight">Red / Yellow / Green</h4>
+                <p class="text-xs text-slate-500 mt-1">Clinician assessed</p>
+              </div>
+              <div class="p-2.5 rounded-xl border bg-amber-50 text-amber-600 border-amber-100">
+                <i data-lucide="clock" class="h-5 w-5"></i>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Priority Breakdown Banners -->
-        <div class="row g-3 mb-4">
-          <div class="col-md-4">
-            <div class="card p-3 border-danger border-2 bg-danger bg-opacity-10">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <h6 class="fw-bold text-danger mb-0">RED PRIORITY (Immediate Resuscitation)</h6>
-                  <small class="text-muted fs-8">Cardiac arrest, acute polytrauma, stroke</small>
-                </div>
-                <h2 class="font-mono fw-bold text-danger mb-0" id="countRed">0</h2>
-              </div>
+        <!-- Active Emergency Queue Table Card -->
+        <div class="bg-white rounded-xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Active Emergency & Trauma Triage Queue</h3>
+              <p class="text-xs text-slate-500">Prioritized by severity score: Red (Immediate Resuscitation), Yellow (Urgent), Green (Non-Urgent)</p>
             </div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1">
+              <span class="h-1.5 w-1.5 rounded-full bg-rose-500 animate-ping"></span> Live Trauma Stream
+            </span>
           </div>
-          <div class="col-md-4">
-            <div class="card p-3 border-warning border-2 bg-warning bg-opacity-10">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <h6 class="fw-bold text-dark mb-0">YELLOW PRIORITY (Urgent Care &lt;15m)</h6>
-                  <small class="text-muted fs-8">Severe fractures, uncontrolled asthma, high fever</small>
-                </div>
-                <h2 class="font-mono fw-bold text-dark mb-0" id="countYellow">0</h2>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <div class="card p-3 border-success border-2 bg-success bg-opacity-10">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <h6 class="fw-bold text-success mb-0">GREEN PRIORITY (Standard Stable)</h6>
-                  <small class="text-muted fs-8">Minor lacerations, ambulatory observation</small>
-                </div>
-                <h2 class="font-mono fw-bold text-success mb-0" id="countGreen">0</h2>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Emergency Cases List -->
-        <div class="card">
-          <div class="card-header d-flex justify-content-between align-items-center">
-            <h6 class="fw-bold text-dark mb-0"><i class="bi bi-heart-pulse-fill text-danger me-2"></i>Active Emergency Department Queue</h6>
-            <span class="text-muted fs-8">Real-time priority sorted queue</span>
-          </div>
-          <div class="table-responsive">
-            <table class="table table-hover align-middle fs-7 mb-0">
-              <thead class="table-light">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
                 <tr>
-                  <th>Priority</th>
-                  <th>Patient Identifier / Name</th>
-                  <th>Acute Clinical Presentation</th>
-                  <th>Attending ER Doctor</th>
-                  <th>Assigned Triage Bed</th>
-                  <th>Elapsed Arrival</th>
-                  <th class="text-end">Action</th>
+                  <th class="px-6 py-3">Patient & Condition</th>
+                  <th class="px-4 py-3">Triage Priority</th>
+                  <th class="px-4 py-3">Assigned Bed</th>
+                  <th class="px-4 py-3">Attending Physician</th>
+                  <th class="px-4 py-3">Admit Time</th>
+                  <th class="px-6 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody id="emergencyTableBody">
-                <!-- Rendered by JS -->
+              <tbody id="emergencyTableBody" class="divide-y divide-slate-100 text-slate-700">
+                <!-- Rendered dynamically -->
               </tbody>
             </table>
           </div>
         </div>
-
       </main>
     </div>
   </div>
 
-  <!-- Log Emergency Modal -->
-  <div class="modal fade" id="newEmergencyModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-octagon-fill me-2"></i>Intake Emergency Case</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+  <!-- Rapid Emergency Intake Modal -->
+  <div class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" id="emergencyIntakeModal">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-rose-50/40">
+        <div class="flex items-center gap-2">
+          <div class="h-8 w-8 rounded-lg bg-rose-600 text-white flex items-center justify-center">
+            <i data-lucide="shield-alert" class="h-4 w-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Rapid Emergency Trauma Intake</h3>
+            <p class="text-[11px] text-slate-500">Immediate clinical triage assessment & resuscitation intake</p>
+          </div>
         </div>
-        <form onsubmit="handleLogEmergency(event)">
-          <div class="modal-body fs-7">
-            <div class="mb-3">
-              <label class="form-label fw-bold">Patient / Trauma Name <span class="text-danger">*</span></label>
-              <input type="text" class="form-control fs-7" id="emPatName" placeholder="e.g. Unknown Trauma #5 or Rahul Sharma" required>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">Triage Priority <span class="text-danger">*</span></label>
-              <select class="form-select fs-7 fw-bold" id="emPriority">
-                <option value="RED" class="text-danger">RED - Critical (Immediate resuscitation)</option>
-                <option value="YELLOW" class="text-warning">YELLOW - Urgent (Under 15 mins)</option>
-                <option value="GREEN" class="text-success">GREEN - Non-urgent (Standard care)</option>
-              </select>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-bold">Acute Presentation / Chief Complaint <span class="text-danger">*</span></label>
-              <textarea class="form-control fs-7" id="emCondition" rows="2" placeholder="e.g. Severe respiratory distress, bilateral wheezing" required></textarea>
-            </div>
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="form-label fw-bold">Attending ER Doctor</label>
-                <input type="text" class="form-control fs-7" id="emDoctor" value="Dr. Ananya Sharma">
-              </div>
-              <div class="col-6">
-                <label class="form-label fw-bold">Triage Bay / Bed</label>
-                <input type="text" class="form-control fs-7" id="emBed" value="TRIAGE-BAY-1">
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-danger btn-sm fw-bold">Dispatch to ER Bay</button>
-          </div>
-        </form>
+        <button type="button" onclick="closeIntakeModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
       </div>
+
+      <form id="emergencyForm" onsubmit="handleEmergencyIntake(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Patient Name or Trauma ID *</label>
+          <input type="text" id="emPatientName" required placeholder="Unknown Male #5 / Full Patient Name" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-rose-600">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Triage Priority Protocol *</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="border border-rose-300 bg-rose-50/50 p-2.5 rounded-xl cursor-pointer flex flex-col items-center text-center">
+              <input type="radio" name="emPriority" value="RED" checked class="text-rose-600">
+              <span class="text-xs font-bold text-rose-700 mt-1">RED (Level 1)</span>
+              <span class="text-[9px] text-rose-500">Resuscitation</span>
+            </label>
+            <label class="border border-amber-300 bg-amber-50/50 p-2.5 rounded-xl cursor-pointer flex flex-col items-center text-center">
+              <input type="radio" name="emPriority" value="YELLOW" class="text-amber-600">
+              <span class="text-xs font-bold text-amber-700 mt-1">YELLOW (Level 2)</span>
+              <span class="text-[9px] text-amber-500">Urgent Care</span>
+            </label>
+            <label class="border border-emerald-300 bg-emerald-50/50 p-2.5 rounded-xl cursor-pointer flex flex-col items-center text-center">
+              <input type="radio" name="emPriority" value="GREEN" class="text-emerald-600">
+              <span class="text-xs font-bold text-emerald-700 mt-1">GREEN (Level 3)</span>
+              <span class="text-[9px] text-emerald-500">Non-Urgent</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Chief Clinical Complaint / Diagnosis *</label>
+          <input type="text" id="emCondition" required placeholder="e.g. Acute Trauma, Hemorrhage, Myocardial Infarction" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-rose-600">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Assign Trauma Bed *</label>
+            <select id="emBedSelect" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-rose-600">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Attending Physician *</label>
+            <select id="emDocSelect" required class="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-rose-600">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeIntakeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-sm">
+            Admit to Emergency
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- Bootstrap 5 Bundle JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <!-- Core HMS Script -->
+  <!-- Core Runtime JS -->
   <script src="assets/js/hms-core.js"></script>
-
   <script>
+    function openIntakeModal() {
+      // populate beds & doctors
+      const beds = HMS.getBeds().filter(b => b.status === "AVAILABLE");
+      const bedSelect = document.getElementById("emBedSelect");
+      bedSelect.innerHTML = beds.length > 0 
+        ? beds.map(b => `<option value="${b.code}">${b.code} (${b.ward})</option>`).join("")
+        : `<option value="TRIAGE-BAY">Emergency Triage Bay</option>`;
+
+      const docs = HMS.getDoctors();
+      const docSelect = document.getElementById("emDocSelect");
+      docSelect.innerHTML = docs.map(d => `<option value="${d.name}">${d.name} (${d.dept})</option>`).join("");
+
+      document.getElementById("emergencyIntakeModal").classList.remove("hidden");
+    }
+
+    function closeIntakeModal() {
+      document.getElementById("emergencyIntakeModal").classList.add("hidden");
+    }
+
     function renderEmergency() {
-      const emergency = HMS.getEmergency();
-
-      document.getElementById("countRed").textContent = emergency.filter(e => e.priority === "RED").length;
-      document.getElementById("countYellow").textContent = emergency.filter(e => e.priority === "YELLOW").length;
-      document.getElementById("countGreen").textContent = emergency.filter(e => e.priority === "GREEN").length;
-
+      const emList = HMS.getEmergency();
       const tbody = document.getElementById("emergencyTableBody");
-      tbody.innerHTML = emergency.map(e => `
-        <tr>
-          <td>
-            <span class="badge bg-${e.priority === 'RED' ? 'danger' : e.priority === 'YELLOW' ? 'warning' : 'success'} fw-bold px-2.5 py-1">
-              ${e.priority} PRIORITY
-            </span>
-          </td>
-          <td class="fw-bold text-dark">${e.patient}</td>
-          <td class="text-muted fs-8">${e.condition}</td>
-          <td class="text-dark fw-semibold">${e.doctor}</td>
-          <td><span class="badge bg-light text-dark border font-mono">${e.bed}</span></td>
-          <td class="text-secondary fs-8">${e.time}</td>
-          <td class="text-end">
-            <button class="btn btn-xs btn-outline-success py-1 px-2 fs-8 fw-semibold" onclick="resolveEmergency('${e.id}')">
-              <i class="bi bi-check2-circle me-1"></i> Stabilized
-            </button>
-          </td>
-        </tr>
-      `).join("");
+      document.getElementById("emActiveCount").innerText = emList.length;
+
+      const availBeds = HMS.getBeds().filter(b => b.status === "AVAILABLE").length;
+      document.getElementById("emAvailBeds").innerText = availBeds;
+
+      const onDutyDocs = HMS.getDoctors().filter(d => d.status === "ON_DUTY").length;
+      document.getElementById("emDocsCount").innerText = onDutyDocs;
+
+      if (emList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="px-6 py-12 text-center text-xs text-slate-400">
+              <i data-lucide="check-circle-2" class="h-8 w-8 mx-auto text-emerald-500 mb-2"></i>
+              No active trauma emergencies. Emergency suite clear.
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      tbody.innerHTML = emList.map(item => {
+        let badgeClass = "bg-rose-50 text-rose-700 border-rose-200";
+        let dotClass = "bg-rose-500";
+        if (item.priority === "YELLOW") {
+          badgeClass = "bg-amber-50 text-amber-700 border-amber-200";
+          dotClass = "bg-amber-500";
+        } else if (item.priority === "GREEN") {
+          badgeClass = "bg-emerald-50 text-emerald-700 border-emerald-200";
+          dotClass = "bg-emerald-500";
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="h-8 w-8 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center font-bold text-xs shrink-0">
+                  <i data-lucide="alert-triangle" class="h-4 w-4"></i>
+                </div>
+                <div>
+                  <span class="font-bold text-slate-900 block">${item.patient}</span>
+                  <span class="text-[11px] text-slate-500">${item.condition}</span>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeClass}">
+                <span class="h-1.5 w-1.5 rounded-full ${dotClass}"></span>
+                ${item.priority} PRIORITY
+              </span>
+            </td>
+            <td class="px-4 py-4">
+              <span class="font-mono font-bold text-navy-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-xs">
+                ${item.bed}
+              </span>
+            </td>
+            <td class="px-4 py-4 font-semibold text-slate-800">${item.doctor}</td>
+            <td class="px-4 py-4 text-slate-500 text-[11px]">${item.time}</td>
+            <td class="px-6 py-4 text-right">
+              <button onclick="handleStabilize('${item.id}', '${item.patient}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+                Mark Stabilized
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      lucide.createIcons();
     }
 
-    function triggerCodeBlueBroadcast() {
-      HMS.toast("🚨 CODE BLUE BROADCAST DISPATCHED: Medical emergency team mobilized to Crash Bay!", "danger");
-      // Browser notification sound simulator
-      try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.frequency.value = 880;
-        gain.gain.value = 0.1;
-        osc.start();
-        setTimeout(() => osc.stop(), 500);
-      } catch (err) {}
-    }
-
-    function handleLogEmergency(e) {
+    function handleEmergencyIntake(e) {
       e.preventDefault();
-      const patient = document.getElementById("emPatName").value;
-      const priority = document.getElementById("emPriority").value;
-      const condition = document.getElementById("emCondition").value;
-      const doctor = document.getElementById("emDoctor").value;
-      const bed = document.getElementById("emBed").value;
+      const patient = document.getElementById("emPatientName").value.trim();
+      const priority = document.querySelector('input[name="emPriority"]:checked').value;
+      const condition = document.getElementById("emCondition").value.trim();
+      const bed = document.getElementById("emBedSelect").value;
+      const doctor = document.getElementById("emDocSelect").value;
 
       const data = HMS.getData();
       data.emergency.unshift({
@@ -236,27 +370,31 @@
         bed,
         time: "Just now"
       });
-      HMS.saveData(data);
 
-      bootstrap.Modal.getInstance(document.getElementById("newEmergencyModal")).hide();
+      // Update bed status to OCCUPIED
+      const b = data.beds.find(item => item.code === bed && item.hospitalId === data.activeHospitalId);
+      if (b) {
+        b.status = "OCCUPIED";
+        b.patient = patient;
+      }
+
+      HMS.saveData(data);
+      closeIntakeModal();
+      HMS.toast(`Emergency Intake registered for ${patient}! Priority: ${priority}`, "danger");
       renderEmergency();
-      HMS.toast(`Emergency case for ${patient} dispatched to ${bed}!`, priority === "RED" ? "danger" : "primary");
-      e.target.reset();
     }
 
-    function resolveEmergency(id) {
+    function handleStabilize(id, patientName) {
       const data = HMS.getData();
       data.emergency = data.emergency.filter(e => e.id !== id);
       HMS.saveData(data);
+      HMS.toast(`${patientName} marked stabilized & moved to regular ward.`, "success");
       renderEmergency();
-      HMS.toast("Patient stabilized and transitioned from ER triage.", "success");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      HMS.renderLayout("emergency.html");
       renderEmergency();
-      const mobBody = document.getElementById("mobileSidebarBody");
-      const dskSidebar = document.getElementById("hmsSidebar");
-      if (mobBody && dskSidebar) mobBody.innerHTML = dskSidebar.innerHTML;
     });
   </script>
 </body>
