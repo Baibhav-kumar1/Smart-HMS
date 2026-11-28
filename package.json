@@ -12,7 +12,8 @@
     "postinstall": "prisma generate",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:seed": "tsx prisma/seed.ts",
+    "db:postgres": "cp prisma/schema.postgresql.prisma prisma/schema.prisma && prisma generate && prisma db push && tsx prisma/seed.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.9.6",
