@@ -1,0 +1,170 @@
+# 🏥 Smart Hospital Management System (HMS)
+
+> **Next-Generation, Multi-Role, Intelligent Healthcare SaaS Platform**  
+> Built with Next.js 15, TypeScript, Tailwind CSS, Lucide Icons, Recharts, Clerk Authentication (with Server-Side RBAC & 1-Click Demo Impersonator), and PostgreSQL / Prisma ORM.
+
+---
+
+## 🌟 Executive Overview
+
+Smart Hospital Management System (HMS) is a centralized, production-grade web application automating hospital operations across clinical departments, inpatient wards, intensive care, pharmacy inventory, laboratory diagnostics, and financial cash flow.
+
+The platform provides a distinct, tailored user experience for **9 distinct hospital roles**:
+1. **👑 Super Admin**: Multi-hospital oversight, tenant management, and system auditing.
+2. **🏥 Hospital Admin**: Executive KPIs, department load, staffing, and bed capacity.
+3. **🩺 Doctor**: Clinical EMR consultation, vitals charting, ICD diagnosis, digital prescriptions, and lab orders.
+4. **👩‍⚕️ Nurse**: Inpatient bed monitoring, ward admissions, and vitals recording protocols.
+5. **📋 Receptionist**: Walk-in patient intake, OPD token generation, doctor scheduling, and bed lookup.
+6. **💊 Pharmacist**: Medicine dispensing with atomic inventory stock reduction, low-stock reorder warnings, and expiry tracking.
+7. **🔬 Laboratory Technician**: Specimen barcoding, biochemical analyzer tracking, normal/abnormal flagging, and pathologist report sign-off.
+8. **💰 Accountant**: Invoicing, cashier receipt generation, partial payment tracking, and financial reconciliation.
+9. **👤 Patient**: Personal health portal, medical timeline, active medications, test results download, and billing receipts.
+
+---
+
+## 🏗️ Architecture & Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| **Frontend Framework** | **Next.js 15 (App Router)**, React 19, TypeScript |
+| **Styling & Design System** | **Tailwind CSS**, Custom Healthcare Design Tokens (Navy `#0f2b48`, Teal `#0d9488`, Clean slate surfaces) |
+| **Icons & Visuals** | **Lucide Icons** |
+| **Data Visualization & BI** | **Recharts** (Area charts, Bar charts, Pie charts) |
+| **Authentication & RBAC** | **Clerk Authentication** (`@clerk/nextjs`) + Server-Side RBAC + Zero-Friction 1-Click Role Switcher |
+| **Database & ORM** | **PostgreSQL** (Production) / **SQLite** (Local zero-setup), **Prisma ORM** (~30 Normalized Relational Models) |
+| **Form Validation** | React Hook Form, **Zod** |
+| **Payments** | Modular payment gateway architecture supporting **Razorpay India**, UPI, Cash, Cards |
+| **Print & Reports** | Native PDF/Print stylesheets for Invoices, Lab Reports, and Patient Summaries |
+
+---
+
+## 🚀 Quick Start & Local Development
+
+### 1. Clone & Install Dependencies
+
+```bash
+cd smart-hms
+npm install
+```
+
+### 2. Environment Configuration
+
+Copy `.env.example` to `.env`:
+```bash
+cp .env.example .env
+```
+
+Default local database connection:
+```env
+DATABASE_URL="file:./dev.db"
+```
+*(For production PostgreSQL, simply change `DATABASE_URL="postgresql://user:password@localhost:5432/smarthms?schema=public"`)*
+
+### 3. Initialize Database & Seed Clinical Data
+
+Run Prisma schema synchronization and the realistic seed script:
+```bash
+npm run prisma:push
+npm run prisma:seed
+```
+
+This populates:
+- **Apex International Super Specialty Hospital** (Root Tenant)
+- **12 Specialty Departments** (Cardiology, Neurology, Emergency, Pediatrics, Surgery, Orthopedics, etc.)
+- **9 Role Personas** with active profiles
+- **8+ Realistic Patients** with blood groups, allergies, and chronic conditions
+- **32 Hospital Beds** across ICU, Emergency, General, and Private Wards
+- **12 Pharmacy Medicines & Batches** with real-time stock levels and low-stock alerts
+- **8 Diagnostic Tests** with normal reference ranges
+- Today's OPD appointments, Inpatient Admissions, EMR Records, Prescriptions, and Invoices
+
+### 4. Start the Application
+
+```bash
+npm run dev
+# Or for optimized production server:
+npm run build && npm run start -p 3000
+```
+
+Open **`http://localhost:3000`** in your browser.
+
+---
+
+## 🔐 Dual-Mode Authentication & Role Testing
+
+To make evaluation frictionless, Smart HMS supports two concurrent authentication modes:
+
+1. **Production Clerk Auth**: When valid Clerk API keys (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`) are provided in `.env`, the system integrates directly with Clerk SSO, Social Logins, and session tokens.
+2. **Instant Role Switcher (Zero-Setup Preview)**: When evaluating locally without needing 9 separate Clerk email accounts, click the **Role Badge** on the top navigation bar to switch personas on the fly:
+   - 🏥 **Hospital Admin** (`admin@smarthms.local`)
+   - 🩺 **Doctor** (`doctor@smarthms.local`)
+   - 👩‍⚕️ **Nurse** (`nurse@smarthms.local`)
+   - 📋 **Receptionist** (`receptionist@smarthms.local`)
+   - 💊 **Pharmacist** (`pharmacist@smarthms.local`)
+   - 🔬 **Lab Technician** (`lab@smarthms.local`)
+   - 💰 **Accountant** (`accountant@smarthms.local`)
+   - 👤 **Patient** (`patient@smarthms.local`)
+   - 👑 **Super Admin** (`superadmin@smarthms.local`)
+
+---
+
+## 🔄 Core Automated Workflows
+
+1. **Double-Booking Prevention**: When scheduling an appointment, the engine validates the doctor's calendar. Conflicting slots return HTTP 409 and prompt the user to choose another available time.
+2. **Atomic Bed Allocation**: Admitting a patient checks if the bed is `AVAILABLE`. Upon admission, the bed atomically transitions to `OCCUPIED`. When the patient is discharged, the bed is released back to `AVAILABLE`.
+3. **Pharmacy Dispensing & Reorder Alerts**: Dispensing medicine validates stock sufficiency and expiry date. Quantity is decremented in a database transaction. If inventory falls below `reorderLevel`, a system notification is triggered automatically.
+4. **Diagnostic Reports**: When a pathologist approves a lab report, notifications are automatically dispatched to the attending physician and patient.
+5. **Cashier Billing & Receipts**: Every consultation, bed night, test, and dispensed drug is synchronized to the invoice ledger. Collecting partial or full payment generates a unique receipt number (`REC-YYYY-XXXX`).
+
+---
+
+## 📊 Database Schema Overview (~30 Models)
+
+- **Hospital**: Tenant configuration, code, address, logo, currency.
+- **User, Role, Permission**: Identity and server-side RBAC.
+- **Department**: Clinical specialties and floor allocations.
+- **Doctor & DoctorSchedule**: Availability windows and consultation fees.
+- **Nurse & Staff**: Shifts, designations, and employee registries.
+- **Patient**: Medical history, blood groups, allergies, emergency contacts.
+- **Appointment**: Slot engine, tokens, and multi-step status workflows.
+- **MedicalRecord, Diagnosis, Prescription, PrescriptionItem**: Comprehensive clinical EMR.
+- **Medicine, PharmacyInventory, MedicineDispenseLog**: Batch tracking, expiry, and stock decrements.
+- **LaboratoryTest, LabRequest, LabReport**: Diagnostic investigation board and reports.
+- **Ward, Room, Bed, Admission, Discharge**: Inpatient bed matrix and discharge summaries.
+- **Invoice, InvoiceItem, Payment**: Itemized billing and cash receipts.
+- **Notification**: Centralized event alert center.
+- **Attendance, Leave**: HR biometric logs and leave approvals.
+- **AuditLog**: Immutable regulatory compliance trail.
+
+---
+
+## 🌐 API Reference
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/auth/role` | `GET`, `POST` | Check active session or switch demo persona |
+| `/api/dashboard/stats` | `GET` | Aggregated hospital KPIs, Recharts data, and schedules |
+| `/api/patients` | `GET`, `POST` | Search patients or register new patient record |
+| `/api/patients/[id]` | `GET`, `PUT` | Full clinical timeline and EMR history |
+| `/api/doctors` | `GET` | Doctor directory and consultation rates |
+| `/api/departments` | `GET` | 12 specialty departments and staffing stats |
+| `/api/appointments` | `GET`, `POST`, `PATCH` | Book appointment, slot collision check, check-in |
+| `/api/emr` | `GET`, `POST` | Clinical notes, vitals, ICD diagnoses, and prescriptions |
+| `/api/beds` | `GET`, `POST`, `PATCH` | Bed matrix, inpatient admission, and bed discharge |
+| `/api/pharmacy` | `GET`, `POST` | Medicine catalog and atomic drug dispensing |
+| `/api/laboratory` | `GET`, `POST`, `PATCH` | Diagnostic test orders, result entry, and report approval |
+| `/api/billing` | `GET`, `POST` | Generate invoice or collect cashier payment |
+| `/api/emergency` | `GET`, `POST` | Trauma dashboard and rapid emergency intake |
+| `/api/staff` | `GET`, `POST` | Personnel rosters, shifts, and attendance marking |
+| `/api/notifications` | `GET`, `PATCH` | Centralized alert center and mark-as-read |
+| `/api/audit-logs` | `GET` | Compliance audit log explorer |
+
+---
+
+## 🔒 Security & Data Privacy
+
+- **Server-Side RBAC**: Every sensitive API endpoint enforces role checks (`requireRole(["DOCTOR", ...])`).
+- **Patient Privacy**: Patient portal users can strictly access only their own medical records, prescriptions, and invoices.
+- **Sanitized Inputs & Zod**: Form inputs are validated on both client and server.
+- **Audit Trail**: High-risk clinical and financial operations write immutable audit logs with timestamps and actor IDs.
+- **DPDP & Health Compliance**: Ready for Indian Digital Personal Data Protection Act (DPDP) and ABDM/ABHA integration standards.

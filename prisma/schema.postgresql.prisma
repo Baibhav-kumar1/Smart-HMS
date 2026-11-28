@@ -1,0 +1,805 @@
+// Smart Hospital Management System (HMS) - PostgreSQL Production Schema
+// For deployment to PostgreSQL (Supabase, Neon, AWS RDS, Railway, etc.)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------
+// 1. HOSPITAL & MULTI-TENANCY
+// ---------------------------------------------------------
+
+model Hospital {
+  id              String      @id @default(cuid())
+  name            String
+  code            String      @unique
+  slug            String      @unique
+  address         String
+  city            String
+  state           String
+  postalCode      String
+  country         String      @default("India")
+  phone           String
+  email           String
+  website         String?
+  logoUrl         String?
+  currency        String      @default("INR")
+  currencySymbol  String      @default("₹")
+  taxRatePercent  Float       @default(5.0)
+  status          String      @default("ACTIVE")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  users               User[]
+  departments         Department[]
+  doctors             Doctor[]
+  nurses              Nurse[]
+  staff               Staff[]
+  patients            Patient[]
+  appointments        Appointment[]
+  medicalRecords      MedicalRecord[]
+  prescriptions       Prescription[]
+  medicines           Medicine[]
+  pharmacyInventories PharmacyInventory[]
+  dispenseLogs        MedicineDispenseLog[]
+  labTests            LaboratoryTest[]
+  labRequests         LabRequest[]
+  labReports          LabReport[]
+  wards               Ward[]
+  rooms               Room[]
+  beds                Bed[]
+  admissions          Admission[]
+  invoices            Invoice[]
+  payments            Payment[]
+  suppliers           Supplier[]
+  notifications       Notification[]
+  attendances         Attendance[]
+  leaves              Leave[]
+  auditLogs           AuditLog[]
+}
+
+// ---------------------------------------------------------
+// 2. USER & RBAC
+// ---------------------------------------------------------
+
+model User {
+  id              String      @id @default(cuid())
+  clerkId         String?     @unique
+  hospitalId      String
+  email           String      @unique
+  name            String
+  phone           String?
+  avatarUrl       String?
+  role            String      @default("PATIENT")
+  status          String      @default("ACTIVE")
+  lastLoginAt     DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  doctorProfile   Doctor?
+  nurseProfile    Nurse?
+  staffProfile    Staff?
+  patientProfile  Patient?
+  notifications   Notification[]
+  attendances     Attendance[]
+  leaves          Leave[]
+  auditLogs       AuditLog[]
+  paymentsReceived Payment[]
+  labReportsApproved LabReport[]
+
+  @@index([hospitalId, role])
+  @@index([email])
+}
+
+// ---------------------------------------------------------
+// 3. CLINICAL DEPARTMENTS
+// ---------------------------------------------------------
+
+model Department {
+  id              String      @id @default(cuid())
+  hospitalId      String
+  name            String
+  code            String
+  description     String?
+  headDoctorId    String?
+  icon            String?
+  floor           String?
+  status          String      @default("ACTIVE")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  doctors         Doctor[]
+  nurses          Nurse[]
+  staff           Staff[]
+  appointments    Appointment[]
+
+  @@unique([hospitalId, code])
+  @@index([hospitalId])
+}
+
+// ---------------------------------------------------------
+// 4. DOCTORS & AVAILABILITY
+// ---------------------------------------------------------
+
+model Doctor {
+  id                  String            @id @default(cuid())
+  userId              String            @unique
+  hospitalId          String
+  departmentId        String
+  licenseNumber       String            @unique
+  specialization      String
+  qualifications      String
+  experienceYears     Int               @default(5)
+  consultationFee     Float             @default(500.0)
+  roomNumber          String?
+  bio                 String?
+  isAvailable         Boolean           @default(true)
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hospital            Hospital          @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  department          Department        @relation(fields: [departmentId], references: [id])
+  schedules           DoctorSchedule[]
+  appointments        Appointment[]
+  medicalRecords      MedicalRecord[]
+  prescriptions       Prescription[]
+  labRequests         LabRequest[]
+  admissions          Admission[]
+
+  @@index([hospitalId, departmentId])
+}
+
+model DoctorSchedule {
+  id                  String      @id @default(cuid())
+  doctorId            String
+  dayOfWeek           Int
+  startTime           String
+  endTime             String
+  slotDurationMinutes Int         @default(30)
+  isAvailable         Boolean     @default(true)
+
+  doctor              Doctor      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, dayOfWeek])
+}
+
+// ---------------------------------------------------------
+// 5. NURSES & STAFF
+// ---------------------------------------------------------
+
+model Nurse {
+  id              String      @id @default(cuid())
+  userId          String      @unique
+  hospitalId      String
+  departmentId    String
+  licenseNumber   String      @unique
+  qualification   String      @default("B.Sc Nursing")
+  shiftSchedule   String      @default("MORNING")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  department      Department  @relation(fields: [departmentId], references: [id])
+
+  @@index([hospitalId, departmentId])
+}
+
+model Staff {
+  id                String      @id @default(cuid())
+  userId            String      @unique
+  hospitalId        String
+  departmentId      String?
+  staffNumber       String      @unique
+  designation       String
+  employmentStatus  String      @default("FULL_TIME")
+  joiningDate       DateTime    @default(now())
+  salary            Float?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hospital          Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  department        Department? @relation(fields: [departmentId], references: [id])
+
+  @@index([hospitalId])
+}
+
+// ---------------------------------------------------------
+// 6. PATIENT MANAGEMENT
+// ---------------------------------------------------------
+
+model Patient {
+  id                    String      @id @default(cuid())
+  userId                String?     @unique
+  hospitalId            String
+  patientNumber         String      @unique
+  firstName             String
+  lastName              String
+  dateOfBirth           DateTime
+  gender                String
+  bloodGroup            String?
+  phone                 String
+  email                 String?
+  address               String?
+  city                  String?
+  state                 String?
+  postalCode            String?
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  emergencyRelation     String?
+  allergies             String?
+  chronicConditions     String?
+  status                String      @default("ACTIVE")
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  user                  User?       @relation(fields: [userId], references: [id])
+  hospital              Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  appointments          Appointment[]
+  medicalRecords        MedicalRecord[]
+  prescriptions         Prescription[]
+  labRequests           LabRequest[]
+  labReports            LabReport[]
+  admissions            Admission[]
+  invoices              Invoice[]
+
+  @@index([hospitalId, status])
+  @@index([phone])
+  @@index([patientNumber])
+}
+
+// ---------------------------------------------------------
+// 7. APPOINTMENT MANAGEMENT
+// ---------------------------------------------------------
+
+model Appointment {
+  id                String      @id @default(cuid())
+  hospitalId        String
+  patientId         String
+  doctorId          String
+  departmentId      String
+  appointmentDate   DateTime
+  timeSlot          String
+  status            String      @default("PENDING")
+  type              String      @default("CONSULTATION")
+  reason            String?
+  notes             String?
+  tokenNumber       Int?
+  consultationFee   Float       @default(0.0)
+  isPaid            Boolean     @default(false)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  hospital          Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient           Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor            Doctor      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  department        Department  @relation(fields: [departmentId], references: [id])
+  medicalRecord     MedicalRecord?
+  labRequests       LabRequest[]
+
+  @@index([hospitalId, appointmentDate])
+  @@index([doctorId, appointmentDate])
+  @@index([patientId])
+}
+
+// ---------------------------------------------------------
+// 8. ELECTRONIC MEDICAL RECORDS (EMR)
+// ---------------------------------------------------------
+
+model MedicalRecord {
+  id              String        @id @default(cuid())
+  hospitalId      String
+  patientId       String
+  doctorId        String
+  appointmentId   String?       @unique
+  visitDate       DateTime      @default(now())
+  chiefComplaint  String
+  vitalSigns      String?
+  doctorNotes     String
+  treatmentPlan   String?
+  followUpDate    DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  hospital        Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient         Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor          Doctor        @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  appointment     Appointment?  @relation(fields: [appointmentId], references: [id])
+  diagnoses       Diagnosis[]
+  prescriptions   Prescription[]
+
+  @@index([hospitalId, patientId])
+  @@index([doctorId])
+}
+
+model Diagnosis {
+  id                String        @id @default(cuid())
+  medicalRecordId   String
+  condition         String
+  icdCode           String?
+  type              String        @default("PRIMARY")
+  severity          String        @default("MODERATE")
+  notes             String?
+  createdAt         DateTime      @default(now())
+
+  medicalRecord     MedicalRecord @relation(fields: [medicalRecordId], references: [id], onDelete: Cascade)
+
+  @@index([medicalRecordId])
+}
+
+model Prescription {
+  id                  String              @id @default(cuid())
+  hospitalId          String
+  medicalRecordId     String?
+  patientId           String
+  doctorId            String
+  prescriptionNumber  String              @unique
+  notes               String?
+  status              String              @default("ACTIVE")
+  dispensedAt         DateTime?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  hospital            Hospital            @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  medicalRecord       MedicalRecord?      @relation(fields: [medicalRecordId], references: [id])
+  patient             Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor              Doctor              @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  items               PrescriptionItem[]
+  dispenseLogs        MedicineDispenseLog[]
+
+  @@index([hospitalId, patientId])
+  @@index([doctorId])
+}
+
+model PrescriptionItem {
+  id                String        @id @default(cuid())
+  prescriptionId    String
+  medicineId        String?
+  medicineName      String
+  dosage            String
+  frequency         String
+  durationDays      Int
+  instructions      String?
+  quantity          Int           @default(21)
+  dispensedQuantity Int           @default(0)
+
+  prescription      Prescription  @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medicine          Medicine?     @relation(fields: [medicineId], references: [id])
+
+  @@index([prescriptionId])
+}
+
+// ---------------------------------------------------------
+// 9. PHARMACY & INVENTORY
+// ---------------------------------------------------------
+
+model Medicine {
+  id                    String              @id @default(cuid())
+  hospitalId            String
+  name                  String
+  genericName           String
+  manufacturer          String
+  category              String
+  dosageForm            String
+  strength              String
+  unitPrice             Float
+  purchasePrice         Float
+  requiresPrescription  Boolean             @default(true)
+  sideEffects           String?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  hospital              Hospital            @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  inventories           PharmacyInventory[]
+  prescriptionItems     PrescriptionItem[]
+  dispenseLogs          MedicineDispenseLog[]
+
+  @@unique([hospitalId, name, strength])
+  @@index([hospitalId, category])
+}
+
+model PharmacyInventory {
+  id              String      @id @default(cuid())
+  hospitalId      String
+  medicineId      String
+  batchNumber     String
+  expiryDate      DateTime
+  quantityInStock Int         @default(0)
+  reorderLevel    Int         @default(20)
+  rackLocation    String?
+  status          String      @default("IN_STOCK")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  medicine        Medicine    @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@unique([medicineId, batchNumber])
+  @@index([hospitalId, status])
+  @@index([expiryDate])
+}
+
+model MedicineDispenseLog {
+  id                  String        @id @default(cuid())
+  hospitalId          String
+  prescriptionId      String?
+  medicineId          String
+  quantityDispensed   Int
+  unitPrice           Float
+  totalPrice          Float
+  dispensedByUserId   String?
+  invoiceId           String?
+  batchNumber         String?
+  timestamp           DateTime      @default(now())
+
+  hospital            Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  prescription        Prescription? @relation(fields: [prescriptionId], references: [id])
+  medicine            Medicine      @relation(fields: [medicineId], references: [id])
+  invoice             Invoice?      @relation(fields: [invoiceId], references: [id])
+
+  @@index([hospitalId, timestamp])
+}
+
+model Supplier {
+  id              String      @id @default(cuid())
+  hospitalId      String
+  name            String
+  contactPerson   String?
+  email           String?
+  phone           String
+  address         String?
+  taxNumber       String?
+  status          String      @default("ACTIVE")
+  createdAt       DateTime    @default(now())
+
+  hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  @@index([hospitalId])
+}
+
+// ---------------------------------------------------------
+// 10. LABORATORY & DIAGNOSTICS
+// ---------------------------------------------------------
+
+model LaboratoryTest {
+  id              String        @id @default(cuid())
+  hospitalId      String
+  name            String
+  code            String
+  category        String
+  normalRange     String
+  unit            String?
+  price           Float         @default(450.0)
+  description     String?
+  sampleType      String?
+  turnaroundHours Int           @default(4)
+  createdAt       DateTime      @default(now())
+
+  hospital        Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  labRequests     LabRequest[]
+  labReports      LabReport[]
+
+  @@unique([hospitalId, code])
+  @@index([hospitalId, category])
+}
+
+model LabRequest {
+  id                  String          @id @default(cuid())
+  hospitalId          String
+  patientId           String
+  doctorId            String
+  appointmentId       String?
+  testId              String
+  priority            String          @default("ROUTINE")
+  clinicalNotes       String?
+  status              String          @default("REQUESTED")
+  sampleCollectionTime DateTime?
+  requestedAt         DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  hospital            Hospital        @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient             Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor              Doctor          @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  appointment         Appointment?    @relation(fields: [appointmentId], references: [id])
+  test                LaboratoryTest  @relation(fields: [testId], references: [id])
+  report              LabReport?
+
+  @@index([hospitalId, status])
+  @@index([patientId])
+}
+
+model LabReport {
+  id                  String          @id @default(cuid())
+  labRequestId        String          @unique
+  hospitalId          String
+  testId              String
+  patientId           String
+  technicianName      String?
+  approvedById        String?
+  resultSummary       String
+  testValues          String
+  normalRangeSnapshot String
+  conclusion          String?
+  reportUrl           String?
+  approvedAt          DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  hospital            Hospital        @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  labRequest          LabRequest      @relation(fields: [labRequestId], references: [id], onDelete: Cascade)
+  test                LaboratoryTest  @relation(fields: [testId], references: [id])
+  patient             Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  approvedBy          User?           @relation(fields: [approvedById], references: [id])
+
+  @@index([hospitalId, patientId])
+}
+
+// ---------------------------------------------------------
+// 11. BEDS & ROOMS
+// ---------------------------------------------------------
+
+model Ward {
+  id                String      @id @default(cuid())
+  hospitalId        String
+  name              String
+  code              String
+  floor             String      @default("1st Floor")
+  totalBeds         Int         @default(10)
+  headNurseId       String?
+  genderRestriction String      @default("MIXED")
+  createdAt         DateTime    @default(now())
+
+  hospital          Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  rooms             Room[]
+  beds              Bed[]
+
+  @@unique([hospitalId, code])
+  @@index([hospitalId])
+}
+
+model Room {
+  id            String      @id @default(cuid())
+  hospitalId    String
+  wardId        String
+  roomNumber    String
+  type          String
+  dailyRate     Float       @default(1500.0)
+  floor         String      @default("1st Floor")
+  status        String      @default("ACTIVE")
+  createdAt     DateTime    @default(now())
+
+  hospital      Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  ward          Ward        @relation(fields: [wardId], references: [id], onDelete: Cascade)
+  beds          Bed[]
+
+  @@unique([hospitalId, roomNumber])
+  @@index([wardId])
+}
+
+model Bed {
+  id            String      @id @default(cuid())
+  hospitalId    String
+  wardId        String
+  roomId        String
+  bedNumber     String
+  type          String      @default("STANDARD")
+  status        String      @default("AVAILABLE")
+  dailyCharge   Float       @default(1200.0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  hospital      Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  ward          Ward        @relation(fields: [wardId], references: [id], onDelete: Cascade)
+  room          Room        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  admissions    Admission[]
+
+  @@unique([hospitalId, bedNumber])
+  @@index([hospitalId, status])
+  @@index([wardId])
+}
+
+// ---------------------------------------------------------
+// 12. INPATIENT ADMISSIONS & DISCHARGE
+// ---------------------------------------------------------
+
+model Admission {
+  id                  String        @id @default(cuid())
+  hospitalId          String
+  patientId           String
+  doctorId            String
+  bedId               String
+  admissionNumber     String        @unique
+  admissionDate       DateTime      @default(now())
+  dischargeDate       DateTime?
+  admittingDiagnosis  String
+  dischargeSummary    String?
+  status              String        @default("ADMITTED")
+  emergencyAdmission  Boolean       @default(false)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  hospital            Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient             Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor              Doctor        @relation(fields: [doctorId], references: [id])
+  bed                 Bed           @relation(fields: [bedId], references: [id])
+  discharge           Discharge?
+  invoices            Invoice[]
+
+  @@index([hospitalId, status])
+  @@index([patientId])
+}
+
+model Discharge {
+  id                    String      @id @default(cuid())
+  admissionId           String      @unique
+  dischargeDate         DateTime    @default(now())
+  dischargeType         String      @default("NORMAL")
+  summaryNotes          String
+  followUpInstructions String?
+  dischargeApprovedById String?
+  createdAt             DateTime    @default(now())
+
+  admission             Admission   @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------
+// 13. BILLING & PAYMENTS
+// ---------------------------------------------------------
+
+model Invoice {
+  id              String        @id @default(cuid())
+  hospitalId      String
+  patientId       String
+  admissionId     String?
+  invoiceNumber   String        @unique
+  issueDate       DateTime      @default(now())
+  dueDate         DateTime
+  subtotal        Float         @default(0.0)
+  discount        Float         @default(0.0)
+  tax             Float         @default(0.0)
+  totalAmount     Float         @default(0.0)
+  paidAmount      Float         @default(0.0)
+  status          String        @default("PENDING")
+  notes           String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  hospital        Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  patient         Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  admission       Admission?    @relation(fields: [admissionId], references: [id])
+  items           InvoiceItem[]
+  payments        Payment[]
+  dispenseLogs    MedicineDispenseLog[]
+
+  @@index([hospitalId, status])
+  @@index([patientId])
+}
+
+model InvoiceItem {
+  id              String      @id @default(cuid())
+  invoiceId       String
+  itemType        String
+  description     String
+  quantity        Int         @default(1)
+  unitPrice       Float
+  totalPrice      Float
+  referenceId     String?
+
+  invoice         Invoice     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model Payment {
+  id                String      @id @default(cuid())
+  hospitalId        String
+  invoiceId         String
+  paymentNumber     String      @unique
+  amount            Float
+  paymentMethod     String
+  transactionId     String?
+  receiptNumber     String      @unique
+  paymentDate       DateTime    @default(now())
+  notes             String?
+  receivedByUserId  String?
+  createdAt         DateTime    @default(now())
+
+  hospital          Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  invoice           Invoice     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  receivedBy        User?       @relation(fields: [receivedByUserId], references: [id])
+
+  @@index([hospitalId, invoiceId])
+}
+
+// ---------------------------------------------------------
+// 14. STAFF ATTENDANCE & LEAVES
+// ---------------------------------------------------------
+
+model Attendance {
+  id              String      @id @default(cuid())
+  hospitalId      String
+  userId          String
+  date            DateTime    @default(now())
+  checkInTime     String?
+  checkOutTime    String?
+  status          String      @default("PRESENT")
+  notes           String?
+
+  hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([hospitalId, date])
+}
+
+model Leave {
+  id                String      @id @default(cuid())
+  hospitalId        String
+  userId            String
+  leaveType         String
+  startDate         DateTime
+  endDate           DateTime
+  reason            String
+  status            String      @default("PENDING")
+  reviewedByUserId  String?
+  createdAt         DateTime    @default(now())
+
+  hospital          Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([hospitalId, status])
+}
+
+// ---------------------------------------------------------
+// 15. NOTIFICATIONS
+// ---------------------------------------------------------
+
+model Notification {
+  id              String      @id @default(cuid())
+  hospitalId      String
+  userId          String?
+  recipientRole   String?
+  title           String
+  message         String
+  type            String
+  link            String?
+  isRead          Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+
+  hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  user            User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([hospitalId, isRead])
+  @@index([userId, isRead])
+}
+
+// ---------------------------------------------------------
+// 16. AUDIT TRAIL
+// ---------------------------------------------------------
+
+model AuditLog {
+  id              String      @id @default(cuid())
+  hospitalId      String
+  userId          String?
+  action          String
+  entityType      String
+  entityId        String?
+  details         String?
+  ipAddress       String?
+  timestamp       DateTime    @default(now())
+
+  hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  user            User?       @relation(fields: [userId], references: [id])
+
+  @@index([hospitalId, timestamp])
+  @@index([entityType, entityId])
+}
