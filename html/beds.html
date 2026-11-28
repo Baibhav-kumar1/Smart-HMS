@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bed Management & Ward Matrix - Smart HMS</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom HMS Stylesheet -->
+  <link rel="stylesheet" href="assets/css/hms-style.css">
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Desktop Sidebar -->
+    <aside class="app-sidebar d-none d-lg-flex" id="hmsSidebar"></aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarOffcanvas">
+      <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold">Smart HMS</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+      </div>
+      <div class="offcanvas-body p-0 d-flex flex-column" id="mobileSidebarBody"></div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="app-content">
+      <!-- Sticky Top Header -->
+      <header class="app-header" id="hmsHeader"></header>
+
+      <!-- Main Beds Content -->
+      <main class="p-4 p-lg-5">
+        <div class="d-flex flex-column flex-md-row md-align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h3 class="fw-bold text-dark mb-1">Inpatient Bed Management & Ward Matrix</h3>
+            <p class="text-muted fs-7 mb-0">
+              Real-time ICU, critical care, private suites, and general ward occupancy with live status toggling.
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#admitBedModal">
+              <i class="bi bi-box-arrow-in-right me-1"></i> Admit to Bed
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Statistics Bar -->
+        <div class="card mb-4 p-3">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex flex-wrap gap-2" id="filterTabs">
+              <button class="btn btn-sm btn-dark fw-bold filter-btn active" data-filter="ALL">All Beds (<span id="countAll">0</span>)</button>
+              <button class="btn btn-sm btn-outline-success fw-bold filter-btn" data-filter="AVAILABLE">Available (<span id="countAvail">0</span>)</button>
+              <button class="btn btn-sm btn-outline-danger fw-bold filter-btn" data-filter="OCCUPIED">Occupied (<span id="countOcc">0</span>)</button>
+              <button class="btn btn-sm btn-outline-warning fw-bold filter-btn" data-filter="MAINTENANCE">Maintenance (<span id="countMaint">0</span>)</button>
+              <button class="btn btn-sm btn-outline-primary fw-bold filter-btn" data-filter="RESERVED">Reserved (<span id="countRes">0</span>)</button>
+            </div>
+
+            <div class="text-muted fs-7">
+              <i class="bi bi-info-circle text-primary me-1"></i> Tip: Click any bed card to update its status or discharge.
+            </div>
+          </div>
+        </div>
+
+        <!-- Bed Cards Grid -->
+        <div class="row g-3" id="bedsGrid">
+          <!-- Populated by JS -->
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Bed Action / Status Change Modal -->
+  <div class="modal fade" id="bedStatusModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="modalBedTitle">Bed Options</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body fs-7">
+          <div class="p-3 bg-light rounded-3 mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Ward:</span>
+              <strong class="text-dark" id="modalWard"></strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Daily Rate:</span>
+              <strong class="font-mono text-dark" id="modalRate"></strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Occupying Patient:</span>
+              <strong class="text-primary" id="modalPatient">None</strong>
+            </div>
+          </div>
+
+          <label class="form-label fw-bold">Update Bed State:</label>
+          <div class="d-grid gap-2">
+            <button class="btn btn-outline-success btn-sm text-start py-2" onclick="changeSelectedBedStatus('AVAILABLE')">
+              <i class="bi bi-check-circle-fill me-2 text-success"></i> Mark as <strong>AVAILABLE</strong> (Ready for Admission)
+            </button>
+            <button class="btn btn-outline-warning btn-sm text-start py-2" onclick="changeSelectedBedStatus('MAINTENANCE')">
+              <i class="bi bi-tools me-2 text-warning"></i> Mark as <strong>UNDER MAINTENANCE</strong> (Sanitization)
+            </button>
+            <button class="btn btn-outline-primary btn-sm text-start py-2" onclick="changeSelectedBedStatus('RESERVED')">
+              <i class="bi bi-bookmark-fill me-2 text-primary"></i> Mark as <strong>RESERVED</strong> (Incoming Surgery)
+            </button>
+            <button class="btn btn-outline-danger btn-sm text-start py-2" onclick="dischargeBed()">
+              <i class="bi bi-box-arrow-right me-2 text-danger"></i> <strong>DISCHARGE PATIENT</strong> & Clear Bed
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admit Patient Modal -->
+  <div class="modal fade" id="admitBedModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-primary me-2"></i>Admit Patient to Inpatient Bed</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="handleAdmitSubmit(event)">
+          <div class="modal-body fs-7">
+            <div class="mb-3">
+              <label class="form-label fw-bold">Select Available Bed <span class="text-danger">*</span></label>
+              <select class="form-select fs-7" id="admitBedSelect" required>
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Patient Full Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control fs-7" id="admitPatientName" placeholder="e.g. Rajesh Kumar" required>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-bold">Age</label>
+                <input type="number" class="form-control fs-7" id="admitAge" value="45" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold">Gender</label>
+                <select class="form-select fs-7" id="admitGender">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Admitting Department</label>
+              <select class="form-select fs-7" id="admitDept">
+                <option value="Emergency Medicine">Emergency Medicine</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="General Surgery">General Surgery</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm fw-bold">Confirm Admission</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Core HMS Script -->
+  <script src="assets/js/hms-core.js"></script>
+
+  <script>
+    let currentFilter = "ALL";
+    let selectedBedId = null;
+
+    function renderBeds() {
+      const beds = HMS.getBeds();
+
+      // Counts
+      document.getElementById("countAll").textContent = beds.length;
+      document.getElementById("countAvail").textContent = beds.filter(b => b.status === "AVAILABLE").length;
+      document.getElementById("countOcc").textContent = beds.filter(b => b.status === "OCCUPIED").length;
+      document.getElementById("countMaint").textContent = beds.filter(b => b.status === "MAINTENANCE").length;
+      document.getElementById("countRes").textContent = beds.filter(b => b.status === "RESERVED").length;
+
+      // Filtered Beds
+      const filtered = currentFilter === "ALL" ? beds : beds.filter(b => b.status === currentFilter);
+
+      const grid = document.getElementById("bedsGrid");
+      grid.innerHTML = filtered.map(b => `
+        <div class="col-sm-6 col-md-4 col-xl-3">
+          <div class="card h-100 p-3 stat-card cursor-pointer border-top border-4 ${
+            b.status === 'AVAILABLE' ? 'border-success' : 
+            b.status === 'OCCUPIED' ? 'border-danger' : 
+            b.status === 'MAINTENANCE' ? 'border-warning' : 'border-primary'
+          }" onclick="openBedModal('${b.id}')" style="cursor: pointer;">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="font-mono fw-bold text-dark fs-6">${b.code}</span>
+              <span class="badge badge-${b.status.toLowerCase()} fw-bold">${b.status}</span>
+            </div>
+            <p class="text-muted fs-8 mb-1">${b.ward}</p>
+            <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-2">
+              <span class="fs-8 text-secondary">${b.type}</span>
+              <span class="font-mono fw-bold text-dark fs-8">${HMS.formatCurrency(b.rate)}/day</span>
+            </div>
+            <div class="mt-2 pt-2 border-top text-truncate fs-8">
+              ${b.patient ? `<span class="text-danger fw-bold"><i class="bi bi-person-fill"></i> ${b.patient}</span>` : '<span class="text-muted"><i class="bi bi-dash"></i> Unassigned</span>'}
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // Populate admit modal select
+      const availBeds = beds.filter(b => b.status === "AVAILABLE");
+      const admitSelect = document.getElementById("admitBedSelect");
+      if (availBeds.length === 0) {
+        admitSelect.innerHTML = `<option value="">No beds currently available</option>`;
+      } else {
+        admitSelect.innerHTML = availBeds.map(b => `
+          <option value="${b.code}">${b.code} — ${b.ward} (${HMS.formatCurrency(b.rate)}/day)</option>
+        `).join("");
+      }
+    }
+
+    function openBedModal(bedId) {
+      selectedBedId = bedId;
+      const bed = HMS.getBeds().find(b => b.id === bedId);
+      if (!bed) return;
+
+      document.getElementById("modalBedTitle").textContent = `Bed Options: ${bed.code}`;
+      document.getElementById("modalWard").textContent = bed.ward;
+      document.getElementById("modalRate").textContent = `${HMS.formatCurrency(bed.rate)} / day`;
+      document.getElementById("modalPatient").textContent = bed.patient || "None (Vacant)";
+
+      const modal = new bootstrap.Modal(document.getElementById("bedStatusModal"));
+      modal.show();
+    }
+
+    function changeSelectedBedStatus(status) {
+      if (!selectedBedId) return;
+      HMS.updateBedStatus(selectedBedId, status);
+      bootstrap.Modal.getInstance(document.getElementById("bedStatusModal")).hide();
+      renderBeds();
+      HMS.toast(`Bed status changed to ${status}!`);
+    }
+
+    function dischargeBed() {
+      if (!selectedBedId) return;
+      HMS.updateBedStatus(selectedBedId, "AVAILABLE", null);
+      bootstrap.Modal.getInstance(document.getElementById("bedStatusModal")).hide();
+      renderBeds();
+      HMS.toast("Patient discharged. Bed is now AVAILABLE!", "primary");
+    }
+
+    function handleAdmitSubmit(e) {
+      e.preventDefault();
+      const bedCode = document.getElementById("admitBedSelect").value;
+      const patientName = document.getElementById("admitPatientName").value;
+      const age = Number(document.getElementById("admitAge").value);
+      const gender = document.getElementById("admitGender").value;
+      const dept = document.getElementById("admitDept").value;
+
+      if (!bedCode) {
+        alert("Please select a bed.");
+        return;
+      }
+
+      HMS.addPatient({
+        name: patientName,
+        age,
+        gender,
+        dept,
+        doctor: "Dr. On-Duty Specialist",
+        phone: "+91 98000 00000",
+        bed: bedCode,
+        triage: "YELLOW"
+      });
+
+      bootstrap.Modal.getInstance(document.getElementById("admitBedModal")).hide();
+      renderBeds();
+      HMS.toast(`Patient ${patientName} admitted to bed ${bedCode}!`);
+      e.target.reset();
+    }
+
+    // Filter Buttons
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active", "btn-dark"));
+        btn.classList.add("active", "btn-dark");
+        currentFilter = btn.dataset.filter;
+        renderBeds();
+      });
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderBeds();
+      const mobBody = document.getElementById("mobileSidebarBody");
+      const dskSidebar = document.getElementById("hmsSidebar");
+      if (mobBody && dskSidebar) mobBody.innerHTML = dskSidebar.innerHTML;
+    });
+  </script>
+</body>
+</html>
