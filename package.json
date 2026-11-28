@@ -2,8 +2,10 @@
   "name": "smart-hms",
   "version": "1.0.0",
   "private": true,
+  "homepage": "http://localhost:3000",
   "scripts": {
     "dev": "next dev",
+    "open": "open http://localhost:3000",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

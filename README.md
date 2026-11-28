@@ -3,6 +3,29 @@
 > **Next-Generation, Multi-Role, Intelligent Healthcare SaaS Platform**  
 > Built with Next.js 15, TypeScript, Tailwind CSS, Lucide Icons, Recharts, Clerk Authentication (with Server-Side RBAC & 1-Click Demo Impersonator), and PostgreSQL / Prisma ORM.
 
+[![Open Localhost](https://img.shields.io/badge/⚡%20Open%20Localhost-http%3A%2F%2Flocalhost%3A3000-0d9488?style=for-the-badge&logo=googlechrome&logoColor=white)](http://localhost:3000)
+[![Sign In](https://img.shields.io/badge/🔐%20Sign%20In-http%3A%2F%2Flocalhost%3A3000%2Fsign--in-0f2b48?style=for-the-badge)](http://localhost:3000/sign-in)
+[![Register Hospital](https://img.shields.io/badge/🏥%20Register%20Hospital-http%3A%2F%2Flocalhost%3A3000%2Fsign--up-3b82f6?style=for-the-badge)](http://localhost:3000/sign-up)
+
+---
+
+## ⚡ Direct Localhost Quick Links
+
+> 🟢 **Server running locally? Click any of the links below to open directly in your browser:**
+
+| 🔗 Portal / Feature | Direct Localhost Link | Description |
+|:---|:---|:---|
+| 🏠 **Smart HMS Home** | [http://localhost:3000](http://localhost:3000) | Landing page & direct role access |
+| 🏥 **Multi-Hospital Sign-In** | [http://localhost:3000/sign-in](http://localhost:3000/sign-in) | Select hospital branch & sign in with role or Clerk |
+| ✍️ **Hospital Registration / Join** | [http://localhost:3000/sign-up](http://localhost:3000/sign-up) | Onboard new hospital facility or join as staff/patient |
+| 📊 **Clinical Dashboards** | [http://localhost:3000/dashboard](http://localhost:3000/dashboard) | Active role dashboard (Admin, Doctor, Nurse, etc.) |
+| 👥 **Patients Directory & EMR** | [http://localhost:3000/patients](http://localhost:3000/patients) | Real-time electronic medical records & history |
+| 🛏️ **Beds & Ward Matrix** | [http://localhost:3000/beds](http://localhost:3000/beds) | Bed occupancy, admissions & discharges |
+| 💊 **Pharmacy Inventory** | [http://localhost:3000/pharmacy](http://localhost:3000/pharmacy) | Medicine stock, batches & dispensing |
+| 🔬 **Pathology & Lab Diagnostics** | [http://localhost:3000/laboratory](http://localhost:3000/laboratory) | Diagnostics, investigations & test reports |
+| 💳 **Billing & Invoices** | [http://localhost:3000/billing](http://localhost:3000/billing) | Itemized patient bills & payments |
+| 🚨 **Emergency & Triage** | [http://localhost:3000/emergency](http://localhost:3000/emergency) | Code blue, triage levels & acute admissions |
+
 ---
 
 ## 🌟 Executive Overview
