@@ -5,10 +5,10 @@
 > 1. **⚡ Full-Stack Edition**: Next.js 15, TypeScript, Supabase Cloud PostgreSQL, Prisma ORM, and Razorpay & Clerk Webhooks.
 > 2. **🌐 Pure HTML5 + Tailwind CSS + Bootstrap 5 Edition**: 100% Zero-Server, 1:1 pixel-perfect replica of the Next.js frontend, runs offline by double-clicking in any browser with client-side LocalStorage persistence!
 
-[![Live Vercel App](https://img.shields.io/badge/🚀%20Live%20App-smart--hms--five.vercel.app-0284c7?style=for-the-badge&logo=vercel&logoColor=white)](https://smart-hms-five.vercel.app)
+[![Live Vercel App](https://img.shields.io/badge/🚀%20Live%20App-smart--hms--five.vercel.app-0284c7?style=for-the-badge&logo=vercel&logoColor=white)](https://smart-hms-five.vercel.app/html/index.html)
 [![GitHub Pages HTML Edition](https://img.shields.io/badge/🌐%20GitHub%20Pages-Live%20HTML%20Edition-059669?style=for-the-badge&logo=github&logoColor=white)](https://baibhav-kumar1.github.io/Smart-HMS/)
 [![Download PDF Guide](https://img.shields.io/badge/📄%20PDF%20Implementation%20Guide-Download%20PDF-dc2626?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://smart-hms-five.vercel.app/Smart_HMS_Implementation_Guide.pdf)
-[![Open Localhost](https://img.shields.io/badge/⚡%20Open%20Localhost-http%3A%2F%2Flocalhost%3A3000-0d9488?style=for-the-badge&logo=googlechrome&logoColor=white)](http://localhost:3000)
+[![Open Localhost](https://img.shields.io/badge/⚡%20Open%20Localhost-http%3A%2F%2Flocalhost%3A3000%2Fhtml%2Findex.html-0d9488?style=for-the-badge&logo=googlechrome&logoColor=white)](http://localhost:3000/html/index.html)
 
 ---
 
@@ -16,11 +16,10 @@
 
 | 🔗 Portal / Edition | Direct Link | Description |
 |:---|:---|:---|
-| 🚀 **Live Production App (Vercel)** | [https://smart-hms-five.vercel.app](https://smart-hms-five.vercel.app) | Live multi-tenant deployment hosted on Vercel |
+| 💻 **Localhost HTML Portal** | [http://localhost:3000/html/index.html](http://localhost:3000/html/index.html) | Local dev environment running on port 3000 |
 | 🌐 **Live GitHub Pages (HTML Edition)** | [https://baibhav-kumar1.github.io/Smart-HMS/](https://baibhav-kumar1.github.io/Smart-HMS/) | 100% Pixel-perfect pure HTML edition deployed on GitHub Pages |
-| 🌐 **Vercel Pure HTML Suite** | [https://smart-hms-five.vercel.app/html/index.html](https://smart-hms-five.vercel.app/html/index.html) | Direct link to HTML dashboard on Vercel |
+| 🚀 **Live Production App (Vercel)** | [https://smart-hms-five.vercel.app/html/index.html](https://smart-hms-five.vercel.app/html/index.html) | Live multi-tenant deployment hosted on Vercel |
 | 📄 **Implementation Report (PDF)** | [Download PDF Guide](https://smart-hms-five.vercel.app/Smart_HMS_Implementation_Guide.pdf) | 4-page complete system architectural report |
-| 💻 **Localhost Server** | [http://localhost:3000](http://localhost:3000) | Local dev environment running on port 3000 |
 | 📁 **Double-Click HTML Launcher** | `open_html.command` | Double-click to launch HTML app directly in Safari/Chrome |
 
 ---
@@ -55,20 +54,20 @@ If you don't want to install Node.js or run terminal commands, you can run the e
 
 ---
 
-## ⚡ Direct Localhost Full-Stack Links
+## ⚡ Direct Localhost Links
 
 | 🔗 Portal / Feature | Direct Localhost Link | Description |
 |:---|:---|:---|
-| 🏠 **Smart HMS Home** | [http://localhost:3000](http://localhost:3000) | Landing page & direct role access |
-| 🏥 **Multi-Hospital Sign-In** | [http://localhost:3000/sign-in](http://localhost:3000/sign-in) | Select hospital branch & sign in with role or Clerk |
-| ✍️ **Hospital Registration / Join** | [http://localhost:3000/sign-up](http://localhost:3000/sign-up) | Onboard new hospital facility or join as staff/patient |
-| 📊 **Clinical Dashboards** | [http://localhost:3000/dashboard](http://localhost:3000/dashboard) | Active role dashboard (Admin, Doctor, Nurse, etc.) |
-| 👥 **Patients Directory & EMR** | [http://localhost:3000/patients](http://localhost:3000/patients) | Real-time electronic medical records & history |
-| 🛏️ **Beds & Ward Matrix** | [http://localhost:3000/beds](http://localhost:3000/beds) | Bed occupancy, admissions & discharges |
-| 💊 **Pharmacy Inventory** | [http://localhost:3000/pharmacy](http://localhost:3000/pharmacy) | Medicine stock, batches & dispensing |
-| 🔬 **Pathology & Lab Diagnostics** | [http://localhost:3000/laboratory](http://localhost:3000/laboratory) | Diagnostics, investigations & test reports |
-| 💳 **Billing & Invoices** | [http://localhost:3000/billing](http://localhost:3000/billing) | Itemized patient bills & payments |
-| 🚨 **Emergency & Triage** | [http://localhost:3000/emergency](http://localhost:3000/emergency) | Code blue, triage levels & acute admissions |
+| 🏠 **Smart HMS Home** | [http://localhost:3000/html/index.html](http://localhost:3000/html/index.html) | Landing page & direct role access |
+| 🏥 **Multi-Hospital Sign-In** | [http://localhost:3000/html/sign-in.html](http://localhost:3000/html/sign-in.html) | Select hospital branch & sign in with role |
+| 📊 **Clinical Dashboards** | [http://localhost:3000/html/dashboard.html](http://localhost:3000/html/dashboard.html) | Active role dashboard (Admin, Doctor, Nurse, etc.) |
+| 👥 **Patients Directory & EMR** | [http://localhost:3000/html/patients.html](http://localhost:3000/html/patients.html) | Real-time electronic medical records & history |
+| 🛏️ **Beds & Ward Matrix** | [http://localhost:3000/html/beds.html](http://localhost:3000/html/beds.html) | Bed occupancy, admissions & discharges |
+| 💊 **Pharmacy Inventory** | [http://localhost:3000/html/pharmacy.html](http://localhost:3000/html/pharmacy.html) | Medicine stock, batches & dispensing |
+| 🔬 **Pathology & Lab Diagnostics** | [http://localhost:3000/html/laboratory.html](http://localhost:3000/html/laboratory.html) | Diagnostics, investigations & test reports |
+| 💳 **Billing & Invoices** | [http://localhost:3000/html/billing.html](http://localhost:3000/html/billing.html) | Itemized patient bills & Zero-KYC Razorpay |
+| 🚨 **Emergency & Triage** | [http://localhost:3000/html/emergency.html](http://localhost:3000/html/emergency.html) | Code blue, triage levels & acute admissions |
+| 🩺 **Doctors Directory** | [http://localhost:3000/html/doctors.html](http://localhost:3000/html/doctors.html) | Specialist staff & OPD consultation fees |
 
 ---
 
