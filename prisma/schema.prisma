@@ -1,13 +1,12 @@
-// Smart Hospital Management System (HMS) - Database Schema
-// Designed for multi-hospital scalability, comprehensive clinical workflows,
-// bed matrix management, pharmacy inventory automation, and RBAC security.
+// Smart Hospital Management System (HMS) - PostgreSQL Production Schema
+// For deployment to PostgreSQL (Supabase, Neon, AWS RDS, Railway, etc.)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -18,7 +17,7 @@ datasource db {
 model Hospital {
   id              String      @id @default(cuid())
   name            String
-  code            String      @unique // e.g. "APEX-MAIN"
+  code            String      @unique
   slug            String      @unique
   address         String
   city            String
@@ -29,14 +28,13 @@ model Hospital {
   email           String
   website         String?
   logoUrl         String?
-  currency        String      @default("INR") // INR, USD, EUR
+  currency        String      @default("INR")
   currencySymbol  String      @default("₹")
   taxRatePercent  Float       @default(5.0)
-  status          String      @default("ACTIVE") // ACTIVE, INACTIVE, SUSPENDED
+  status          String      @default("ACTIVE")
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  // Relationships
   users               User[]
   departments         Department[]
   doctors             Doctor[]
@@ -66,7 +64,7 @@ model Hospital {
 }
 
 // ---------------------------------------------------------
-// 2. USER & ROLE-BASED ACCESS CONTROL (RBAC)
+// 2. USER & RBAC
 // ---------------------------------------------------------
 
 model User {
@@ -77,14 +75,12 @@ model User {
   name            String
   phone           String?
   avatarUrl       String?
-  role            String      @default("PATIENT") 
-  // Roles: SUPER_ADMIN, HOSPITAL_ADMIN, DOCTOR, NURSE, RECEPTIONIST, PHARMACIST, LAB_TECHNICIAN, ACCOUNTANT, PATIENT
-  status          String      @default("ACTIVE") // ACTIVE, INACTIVE, PENDING
+  role            String      @default("PATIENT")
+  status          String      @default("ACTIVE")
   lastLoginAt     DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  // Relationships
   hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
   doctorProfile   Doctor?
   nurseProfile    Nurse?
@@ -108,17 +104,16 @@ model User {
 model Department {
   id              String      @id @default(cuid())
   hospitalId      String
-  name            String      // e.g. "Cardiology", "Neurology", "Emergency"
-  code            String      // e.g. "CARD", "NEUR", "EMER"
+  name            String
+  code            String
   description     String?
-  headDoctorId    String?     // Optional reference to a Doctor
-  icon            String?     // e.g. "HeartPulse", "Brain", "Bone"
+  headDoctorId    String?
+  icon            String?
   floor           String?
   status          String      @default("ACTIVE")
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  // Relationships
   hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
   doctors         Doctor[]
   nurses          Nurse[]
@@ -139,8 +134,8 @@ model Doctor {
   hospitalId          String
   departmentId        String
   licenseNumber       String            @unique
-  specialization      String            // e.g. "Interventional Cardiologist"
-  qualifications      String            // e.g. "MBBS, MD (Cardiology), FACC"
+  specialization      String
+  qualifications      String
   experienceYears     Int               @default(5)
   consultationFee     Float             @default(500.0)
   roomNumber          String?
@@ -149,7 +144,6 @@ model Doctor {
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
 
-  // Relationships
   user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   hospital            Hospital          @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
   department          Department        @relation(fields: [departmentId], references: [id])
@@ -166,9 +160,9 @@ model Doctor {
 model DoctorSchedule {
   id                  String      @id @default(cuid())
   doctorId            String
-  dayOfWeek           Int         // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
-  startTime           String      // "09:00"
-  endTime             String      // "17:00"
+  dayOfWeek           Int
+  startTime           String
+  endTime             String
   slotDurationMinutes Int         @default(30)
   isAvailable         Boolean     @default(true)
 
@@ -188,7 +182,7 @@ model Nurse {
   departmentId    String
   licenseNumber   String      @unique
   qualification   String      @default("B.Sc Nursing")
-  shiftSchedule   String      @default("MORNING") // MORNING, EVENING, NIGHT, ROTATING
+  shiftSchedule   String      @default("MORNING")
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
@@ -204,9 +198,9 @@ model Staff {
   userId            String      @unique
   hospitalId        String
   departmentId      String?
-  staffNumber       String      @unique // e.g. "STF-2026-001"
-  designation       String      // "Head Receptionist", "Chief Pharmacist", "Billing Manager"
-  employmentStatus  String      @default("FULL_TIME") // FULL_TIME, PART_TIME, CONTRACT
+  staffNumber       String      @unique
+  designation       String
+  employmentStatus  String      @default("FULL_TIME")
   joiningDate       DateTime    @default(now())
   salary            Float?
   createdAt         DateTime    @default(now())
@@ -225,14 +219,14 @@ model Staff {
 
 model Patient {
   id                    String      @id @default(cuid())
-  userId                String?     @unique // Optional link if patient created portal login
+  userId                String?     @unique
   hospitalId            String
-  patientNumber         String      @unique // e.g. "PAT-2026-0001"
+  patientNumber         String      @unique
   firstName             String
   lastName              String
   dateOfBirth           DateTime
-  gender                String      // MALE, FEMALE, OTHER
-  bloodGroup            String?     // A+, A-, B+, B-, AB+, AB-, O+, O-
+  gender                String
+  bloodGroup            String?
   phone                 String
   email                 String?
   address               String?
@@ -242,13 +236,12 @@ model Patient {
   emergencyContactName  String?
   emergencyContactPhone String?
   emergencyRelation     String?
-  allergies             String?     // Comma-separated or JSON
-  chronicConditions     String?     // Comma-separated or JSON
-  status                String      @default("ACTIVE") // ACTIVE, ADMITTED, DISCHARGED, INACTIVE
+  allergies             String?
+  chronicConditions     String?
+  status                String      @default("ACTIVE")
   createdAt             DateTime    @default(now())
   updatedAt             DateTime    @updatedAt
 
-  // Relationships
   user                  User?       @relation(fields: [userId], references: [id])
   hospital              Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
   appointments          Appointment[]
@@ -275,10 +268,9 @@ model Appointment {
   doctorId          String
   departmentId      String
   appointmentDate   DateTime
-  timeSlot          String      // "10:30 AM"
-  status            String      @default("PENDING") 
-  // Status: PENDING, CONFIRMED, CHECKED_IN, IN_CONSULTATION, COMPLETED, CANCELLED, NO_SHOW
-  type              String      @default("CONSULTATION") // CONSULTATION, FOLLOW_UP, EMERGENCY, ROUTINE_CHECKUP
+  timeSlot          String
+  status            String      @default("PENDING")
+  type              String      @default("CONSULTATION")
   reason            String?
   notes             String?
   tokenNumber       Int?
@@ -287,7 +279,6 @@ model Appointment {
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
-  // Relationships
   hospital          Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
   patient           Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
   doctor            Doctor      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
@@ -312,7 +303,7 @@ model MedicalRecord {
   appointmentId   String?       @unique
   visitDate       DateTime      @default(now())
   chiefComplaint  String
-  vitalSigns      String?       // JSON: { bp: "120/80", pulse: 72, temp: 98.6, spo2: 99, respiratoryRate: 16, weight: 70, height: 175, bmi: 22.9 }
+  vitalSigns      String?
   doctorNotes     String
   treatmentPlan   String?
   followUpDate    DateTime?
@@ -333,10 +324,10 @@ model MedicalRecord {
 model Diagnosis {
   id                String        @id @default(cuid())
   medicalRecordId   String
-  condition         String        // "Essential Hypertension"
-  icdCode           String?       // "I10"
-  type              String        @default("PRIMARY") // PRIMARY, SECONDARY, DIFFERENTIAL
-  severity          String        @default("MODERATE") // MILD, MODERATE, SEVERE
+  condition         String
+  icdCode           String?
+  type              String        @default("PRIMARY")
+  severity          String        @default("MODERATE")
   notes             String?
   createdAt         DateTime      @default(now())
 
@@ -351,9 +342,9 @@ model Prescription {
   medicalRecordId     String?
   patientId           String
   doctorId            String
-  prescriptionNumber  String              @unique // e.g. "RX-2026-0001"
+  prescriptionNumber  String              @unique
   notes               String?
-  status              String              @default("ACTIVE") // ACTIVE, PARTIALLY_DISPENSED, DISPENSED, CANCELLED
+  status              String              @default("ACTIVE")
   dispensedAt         DateTime?
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
@@ -373,11 +364,11 @@ model PrescriptionItem {
   id                String        @id @default(cuid())
   prescriptionId    String
   medicineId        String?
-  medicineName      String        // e.g. "Amoxicillin 500mg"
-  dosage            String        // "1 tablet"
-  frequency         String        // "Three times daily (TID)"
-  durationDays      Int           // 7
-  instructions      String?       // "Take after food"
+  medicineName      String
+  dosage            String
+  frequency         String
+  durationDays      Int
+  instructions      String?
   quantity          Int           @default(21)
   dispensedQuantity Int           @default(0)
 
@@ -388,20 +379,20 @@ model PrescriptionItem {
 }
 
 // ---------------------------------------------------------
-// 9. PHARMACY & INVENTORY MANAGEMENT
+// 9. PHARMACY & INVENTORY
 // ---------------------------------------------------------
 
 model Medicine {
   id                    String              @id @default(cuid())
   hospitalId            String
-  name                  String              // "Augmentin 625 Duo"
-  genericName           String              // "Amoxicillin and Potassium Clavulanate"
-  manufacturer          String              // "GlaxoSmithKline"
-  category              String              // "Antibiotic", "Analgesic", "Antihypertensive"
-  dosageForm            String              // "TABLET", "SYRUP", "INJECTION", "CAPSULE", "OINTMENT"
-  strength              String              // "625mg", "500mg", "10ml"
-  unitPrice             Float               // Selling Price: ₹180.0
-  purchasePrice         Float               // Purchase Price: ₹130.0
+  name                  String
+  genericName           String
+  manufacturer          String
+  category              String
+  dosageForm            String
+  strength              String
+  unitPrice             Float
+  purchasePrice         Float
   requiresPrescription  Boolean             @default(true)
   sideEffects           String?
   createdAt             DateTime            @default(now())
@@ -420,12 +411,12 @@ model PharmacyInventory {
   id              String      @id @default(cuid())
   hospitalId      String
   medicineId      String
-  batchNumber     String      // "BAT-2026-X8"
+  batchNumber     String
   expiryDate      DateTime
   quantityInStock Int         @default(0)
   reorderLevel    Int         @default(20)
-  rackLocation    String?     // "Rack B-3"
-  status          String      @default("IN_STOCK") // IN_STOCK, LOW_STOCK, OUT_OF_STOCK, EXPIRED
+  rackLocation    String?
+  status          String      @default("IN_STOCK")
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
@@ -466,7 +457,7 @@ model Supplier {
   email           String?
   phone           String
   address         String?
-  taxNumber       String?     // GSTIN / Tax ID
+  taxNumber       String?
   status          String      @default("ACTIVE")
   createdAt       DateTime    @default(now())
 
@@ -482,14 +473,14 @@ model Supplier {
 model LaboratoryTest {
   id              String        @id @default(cuid())
   hospitalId      String
-  name            String        // "Complete Blood Count (CBC)"
-  code            String        // "CBC-01"
-  category        String        // "HEMATOLOGY", "BIOCHEMISTRY", "MICROBIOLOGY", "RADIOLOGY"
-  normalRange     String        // "Hemoglobin: 13-17 g/dL; WBC: 4,000-11,000 /mcL"
-  unit            String?       // "g/dL", "mg/dL", "U/L"
+  name            String
+  code            String
+  category        String
+  normalRange     String
+  unit            String?
   price           Float         @default(450.0)
   description     String?
-  sampleType      String?       // "Blood", "Urine", "Serum", "Sputum"
+  sampleType      String?
   turnaroundHours Int           @default(4)
   createdAt       DateTime      @default(now())
 
@@ -508,10 +499,9 @@ model LabRequest {
   doctorId            String
   appointmentId       String?
   testId              String
-  priority            String          @default("ROUTINE") // ROUTINE, URGENT, EMERGENCY
+  priority            String          @default("ROUTINE")
   clinicalNotes       String?
   status              String          @default("REQUESTED")
-  // Status: REQUESTED, SAMPLE_COLLECTED, PROCESSING, COMPLETED, APPROVED, CANCELLED
   sampleCollectionTime DateTime?
   requestedAt         DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
@@ -535,8 +525,8 @@ model LabReport {
   patientId           String
   technicianName      String?
   approvedById        String?
-  resultSummary       String          // "All parameters within normal limits"
-  testValues          String          // JSON: { "Hemoglobin": { "value": 14.5, "unit": "g/dL", "flag": "NORMAL" } }
+  resultSummary       String
+  testValues          String
   normalRangeSnapshot String
   conclusion          String?
   reportUrl           String?
@@ -554,18 +544,18 @@ model LabReport {
 }
 
 // ---------------------------------------------------------
-// 11. BED & ROOM MANAGEMENT
+// 11. BEDS & ROOMS
 // ---------------------------------------------------------
 
 model Ward {
   id                String      @id @default(cuid())
   hospitalId        String
-  name              String      // "ICU Ward", "General Ward A", "Maternity Ward", "Pediatric Ward"
-  code              String      // "ICU-1", "GEN-A", "MAT-1"
+  name              String
+  code              String
   floor             String      @default("1st Floor")
   totalBeds         Int         @default(10)
   headNurseId       String?
-  genderRestriction String      @default("MIXED") // MALE, FEMALE, MIXED
+  genderRestriction String      @default("MIXED")
   createdAt         DateTime    @default(now())
 
   hospital          Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
@@ -580,11 +570,11 @@ model Room {
   id            String      @id @default(cuid())
   hospitalId    String
   wardId        String
-  roomNumber    String      // "Room 101", "ICU Pod 4"
-  type          String      // GENERAL, PRIVATE, SEMI_PRIVATE, ICU, EMERGENCY, ISOLATION
+  roomNumber    String
+  type          String
   dailyRate     Float       @default(1500.0)
   floor         String      @default("1st Floor")
-  status        String      @default("ACTIVE") // ACTIVE, MAINTENANCE
+  status        String      @default("ACTIVE")
   createdAt     DateTime    @default(now())
 
   hospital      Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
@@ -600,10 +590,9 @@ model Bed {
   hospitalId    String
   wardId        String
   roomId        String
-  bedNumber     String      // "BED-101-A", "ICU-01"
-  type          String      @default("STANDARD") // STANDARD, ICU, CRITICAL_CARE, VENTILATOR, ELECTRIC
-  status        String      @default("AVAILABLE") 
-  // Status: AVAILABLE, OCCUPIED, RESERVED, UNDER_MAINTENANCE
+  bedNumber     String
+  type          String      @default("STANDARD")
+  status        String      @default("AVAILABLE")
   dailyCharge   Float       @default(1200.0)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
@@ -628,12 +617,12 @@ model Admission {
   patientId           String
   doctorId            String
   bedId               String
-  admissionNumber     String        @unique // e.g. "ADM-2026-0001"
+  admissionNumber     String        @unique
   admissionDate       DateTime      @default(now())
   dischargeDate       DateTime?
   admittingDiagnosis  String
   dischargeSummary    String?
-  status              String        @default("ADMITTED") // ADMITTED, DISCHARGED, TRANSFERRED
+  status              String        @default("ADMITTED")
   emergencyAdmission  Boolean       @default(false)
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
@@ -653,7 +642,7 @@ model Discharge {
   id                    String      @id @default(cuid())
   admissionId           String      @unique
   dischargeDate         DateTime    @default(now())
-  dischargeType         String      @default("NORMAL") // NORMAL, REFERRAL, AMA (Against Medical Advice), EXPIRED
+  dischargeType         String      @default("NORMAL")
   summaryNotes          String
   followUpInstructions String?
   dischargeApprovedById String?
@@ -663,7 +652,7 @@ model Discharge {
 }
 
 // ---------------------------------------------------------
-// 13. BILLING, INVOICES & PAYMENTS
+// 13. BILLING & PAYMENTS
 // ---------------------------------------------------------
 
 model Invoice {
@@ -671,7 +660,7 @@ model Invoice {
   hospitalId      String
   patientId       String
   admissionId     String?
-  invoiceNumber   String        @unique // e.g. "INV-2026-0001"
+  invoiceNumber   String        @unique
   issueDate       DateTime      @default(now())
   dueDate         DateTime
   subtotal        Float         @default(0.0)
@@ -679,8 +668,7 @@ model Invoice {
   tax             Float         @default(0.0)
   totalAmount     Float         @default(0.0)
   paidAmount      Float         @default(0.0)
-  status          String        @default("PENDING") 
-  // Status: DRAFT, PENDING, PARTIALLY_PAID, PAID, CANCELLED
+  status          String        @default("PENDING")
   notes           String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
@@ -699,12 +687,12 @@ model Invoice {
 model InvoiceItem {
   id              String      @id @default(cuid())
   invoiceId       String
-  itemType        String      // CONSULTATION, ROOM_CHARGE, LAB_TEST, PHARMACY, SURGERY, PROCEDURE, MISC
+  itemType        String
   description     String
   quantity        Int         @default(1)
   unitPrice       Float
   totalPrice      Float
-  referenceId     String?     // Optional ID to Appointment, Bed, Medicine, or LabTest
+  referenceId     String?
 
   invoice         Invoice     @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
@@ -715,10 +703,10 @@ model Payment {
   id                String      @id @default(cuid())
   hospitalId        String
   invoiceId         String
-  paymentNumber     String      @unique // e.g. "PAY-2026-0001"
+  paymentNumber     String      @unique
   amount            Float
-  paymentMethod     String      // CASH, CARD, UPI, NET_BANKING, RAZORPAY
-  transactionId     String?     // Bank or Gateway Transaction ID
+  paymentMethod     String
+  transactionId     String?
   receiptNumber     String      @unique
   paymentDate       DateTime    @default(now())
   notes             String?
@@ -733,7 +721,7 @@ model Payment {
 }
 
 // ---------------------------------------------------------
-// 14. STAFF ATTENDANCE & LEAVE MANAGEMENT
+// 14. STAFF ATTENDANCE & LEAVES
 // ---------------------------------------------------------
 
 model Attendance {
@@ -741,9 +729,9 @@ model Attendance {
   hospitalId      String
   userId          String
   date            DateTime    @default(now())
-  checkInTime     String?     // "08:55 AM"
-  checkOutTime    String?     // "05:10 PM"
-  status          String      @default("PRESENT") // PRESENT, ABSENT, LATE, HALF_DAY, ON_LEAVE
+  checkInTime     String?
+  checkOutTime    String?
+  status          String      @default("PRESENT")
   notes           String?
 
   hospital        Hospital    @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
@@ -757,11 +745,11 @@ model Leave {
   id                String      @id @default(cuid())
   hospitalId        String
   userId            String
-  leaveType         String      // SICK, CASUAL, ANNUAL, MATERNITY, EMERGENCY
+  leaveType         String
   startDate         DateTime
   endDate           DateTime
   reason            String
-  status            String      @default("PENDING") // PENDING, APPROVED, REJECTED
+  status            String      @default("PENDING")
   reviewedByUserId  String?
   createdAt         DateTime    @default(now())
 
@@ -772,18 +760,18 @@ model Leave {
 }
 
 // ---------------------------------------------------------
-// 15. NOTIFICATIONS & AUTOMATION SYSTEM
+// 15. NOTIFICATIONS
 // ---------------------------------------------------------
 
 model Notification {
   id              String      @id @default(cuid())
   hospitalId      String
-  userId          String?     // If null, can target all staff of recipientRole
-  recipientRole   String?     // DOCTOR, NURSE, PHARMACIST, LAB_TECHNICIAN, ADMIN, PATIENT, ALL
+  userId          String?
+  recipientRole   String?
   title           String
   message         String
-  type            String      // APPOINTMENT, ADMISSION, LAB_RESULT, PHARMACY_ALERT, BILLING, EMERGENCY, SYSTEM
-  link            String?     // Target URL path e.g. "/appointments", "/pharmacy"
+  type            String
+  link            String?
   isRead          Boolean     @default(false)
   createdAt       DateTime    @default(now())
 
@@ -795,17 +783,17 @@ model Notification {
 }
 
 // ---------------------------------------------------------
-// 16. AUDIT TRAIL & COMPLIANCE LOGS
+// 16. AUDIT TRAIL
 // ---------------------------------------------------------
 
 model AuditLog {
   id              String      @id @default(cuid())
   hospitalId      String
   userId          String?
-  action          String      // CREATE_PATIENT, UPDATE_DIAGNOSIS, DISPENSE_MEDICINE, ADMIT_PATIENT, COLLECT_PAYMENT
-  entityType      String      // Patient, MedicalRecord, Prescription, Bed, Invoice, User
+  action          String
+  entityType      String
   entityId        String?
-  details         String?     // JSON string describing previous vs new state or context
+  details         String?
   ipAddress       String?
   timestamp       DateTime    @default(now())
 
