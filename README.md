@@ -1,17 +1,45 @@
 # 🏥 Smart Hospital Management System (HMS)
 
 > **Next-Generation, Multi-Role, Intelligent Healthcare SaaS Platform**  
-> Built with Next.js 15, TypeScript, Tailwind CSS, Lucide Icons, Recharts, Clerk Authentication (with Server-Side RBAC & 1-Click Demo Impersonator), and PostgreSQL / Prisma ORM.
+> Available in two complete editions:
+> 1. **⚡ Full-Stack Edition**: Next.js 15, TypeScript, Supabase Cloud PostgreSQL, Prisma ORM, and Razorpay & Clerk Webhooks.
+> 2. **🌐 Pure HTML5 + Bootstrap 5 Standalone Edition**: 100% Zero-Server, runs offline by double-clicking in any browser with client-side LocalStorage persistence!
 
+[![Live Vercel App](https://img.shields.io/badge/🚀%20Live%20App-smart--hms--five.vercel.app-0284c7?style=for-the-badge&logo=vercel&logoColor=white)](https://smart-hms-five.vercel.app)
+[![Pure HTML Edition](https://img.shields.io/badge/🌐%20Pure%20HTML%20Edition-Launch%20in%20Browser-059669?style=for-the-badge&logo=html5&logoColor=white)](https://smart-hms-five.vercel.app/html/index.html)
+[![Download PDF Guide](https://img.shields.io/badge/📄%20PDF%20Implementation%20Guide-Download%20PDF-dc2626?style=for-the-badge&logo=adobeacrobatreader&logoColor=white)](https://smart-hms-five.vercel.app/Smart_HMS_Implementation_Guide.pdf)
 [![Open Localhost](https://img.shields.io/badge/⚡%20Open%20Localhost-http%3A%2F%2Flocalhost%3A3000-0d9488?style=for-the-badge&logo=googlechrome&logoColor=white)](http://localhost:3000)
-[![Sign In](https://img.shields.io/badge/🔐%20Sign%20In-http%3A%2F%2Flocalhost%3A3000%2Fsign--in-0f2b48?style=for-the-badge)](http://localhost:3000/sign-in)
-[![Register Hospital](https://img.shields.io/badge/🏥%20Register%20Hospital-http%3A%2F%2Flocalhost%3A3000%2Fsign--up-3b82f6?style=for-the-badge)](http://localhost:3000/sign-up)
 
 ---
 
-## ⚡ Direct Localhost Quick Links
+## ⚡ Quick Access Links
 
-> 🟢 **Server running locally? Click any of the links below to open directly in your browser:**
+| 🔗 Portal / Edition | Direct Link | Description |
+|:---|:---|:---|
+| 🚀 **Live Production App** | [https://smart-hms-five.vercel.app](https://smart-hms-five.vercel.app) | Live multi-tenant deployment hosted on Vercel |
+| 🌐 **Pure HTML Standalone Edition** | [https://smart-hms-five.vercel.app/html/index.html](https://smart-hms-five.vercel.app/html/index.html) | Zero-server HTML5 + Bootstrap 5 edition |
+| 📄 **Implementation Report (PDF)** | [Download PDF Guide](https://smart-hms-five.vercel.app/Smart_HMS_Implementation_Guide.pdf) | 4-page complete system architectural report |
+| 💻 **Localhost Server** | [http://localhost:3000](http://localhost:3000) | Local dev environment running on port 3000 |
+| 📁 **Double-Click HTML Launcher** | `open_html.command` | Double-click to launch HTML app directly in Safari/Chrome |
+
+---
+
+## 🌐 Pure HTML5 + Bootstrap 5 Edition (Zero-Server Setup)
+
+If you don't want to install Node.js or run terminal commands, you can run the entire hospital application directly in your browser:
+* **Double click on your computer**: Double click [`open_html.command`](open_html.command) or [`html/index.html`](html/index.html).
+* **Live in browser**: Open [`/html/index.html`](https://smart-hms-five.vercel.app/html/index.html).
+* **Features included**:
+  * 🏥 **Multi-Hospital Tenancy**: Switch between Apex Delhi, Metro Mumbai, and LifeLine Bengaluru or provision a new branch in 1 click.
+  * 🛏️ **Bed Matrix**: Real-time status toggling (Available, Occupied, Maintenance, Reserved) with patient admission.
+  * 💳 **Zero-KYC Razorpay Simulator**: Interactive UPI QR code, test VISA card, and net banking checkout without needing PAN or KYC.
+  * 💊 **Pharmacy Inventory**: Medicine batches, expiry tracking, and real-time stock dispensing.
+  * 🚨 **Emergency Triage**: Code Blue command center with sound alert simulation.
+  * 💾 **LocalStorage Engine**: All data changes, admissions, and payments are saved permanently in your browser.
+
+---
+
+## ⚡ Direct Localhost Full-Stack Links
 
 | 🔗 Portal / Feature | Direct Localhost Link | Description |
 |:---|:---|:---|
