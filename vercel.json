@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/midnight-charges",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/medicine-expiry",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}
